@@ -44,7 +44,7 @@ const EN = {
   'win.settings': 'Settings', 'win.min': 'Minimize', 'win.close': 'Close', 'nav.back': 'Back',
   'dev.title': 'Speakers', 'dev.scanning': 'Scanning…', 'dev.rescan': 'Rescan',
   'dev.empty': 'No Devices Found', 'dev.emptyHint': 'Make sure the PC and the HomePod are on the same Wi-Fi.',
-  'badge.ap1': 'AirPlay 1', 'badge.password': 'Password Required', 'badge.homeOnly': 'Home Members Only',
+  'badge.ap1': 'AirPlay 1', 'badge.password': 'Needs Password', 'badge.homeOnly': 'Home Only',
   'act.disconnect': 'Disconnect', 'act.start': 'Start Streaming', 'act.stop': 'Stop Streaming', 'act.retry': 'Reconnect',
   'vol.title': 'Volume', 'vol.mute': 'Mute', 'vol.unmute': 'Unmute',
   'cal.open': 'Calibrate', 'cal.details': 'Details', 'cal.close': 'Close', 'cal.cancel': 'Cancel', 'cal.start': 'Start calibration', 'cal.reset': 'Reset',

@@ -50,6 +50,7 @@ tests/                   xUnit：RFC 向量、真机抓包、逐字节包布局�
 tools/probe/             Python 真机协议探针（协议事实的来源）
 tools/capture-probe/     采集手动验证台（interop 自检 + 真采集测量）
 tools/icons/             图标生成脚本（可复现）
+tools/social/            说明页动图（record.py）与分享封面（cover.py）
 tools/render/            界面与图标里的设备实物：Blender 脚本 + 并行渲染 render.ps1 + 打包 pack.py
 docs/                    规格与调研，见下
 ```

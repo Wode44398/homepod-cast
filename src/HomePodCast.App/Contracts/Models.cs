@@ -102,7 +102,7 @@ public sealed record DiscoveredDevice(
     string? Firmware)
 {
     /// <summary>人类可读机型名，复用 Core 里的映射表。</summary>
-    public string ModelText => AirplayModel.DisplayName(Model);
+    public string ModelText => Localization.Loc.CurrentCulture == "en-US" ? AirplayModel.EnglishName(Model) : AirplayModel.DisplayName(Model);
 
     /// <summary>图标类别，复用 Core 里的映射表。</summary>
     public DeviceIconKind IconKind => AirplayModel.IconKind(Model);

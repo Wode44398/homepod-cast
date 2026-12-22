@@ -284,4 +284,12 @@ public class AirplayTxtTests
         Assert.Equal(display, AirplayModel.DisplayName(model));
         Assert.Equal(icon, AirplayModel.IconKind(model));
     }
+
+    [Theory]
+    [InlineData("AudioAccessory6,1", "HomePod (2nd generation)")]
+    [InlineData("AudioAccessory5,1", "HomePod mini")]
+    [InlineData("AppleTV14,1", "Apple TV (AppleTV14,1)")]
+    [InlineData(null, "Unknown Device")]
+    public void 机型的英文显示名(string? model, string expected)
+        => Assert.Equal(expected, AirplayModel.EnglishName(model));
 }

@@ -23,6 +23,11 @@ public enum DeviceIconKind
 /// </summary>
 public static class AirplayModel
 {
+    /// <summary>同 <see cref="DisplayName(string?)"/>，英文界面用。</summary>
+    public static string EnglishName(string? model) => string.IsNullOrWhiteSpace(model)
+        ? "Unknown Device"
+        : DisplayName(model).Replace("（一代）", " (1st generation)").Replace("（二代）", " (2nd generation)").Replace("（", " (").Replace("）", ")");
+
     /// <summary>把 <c>am</c> 映射成中文显示名。认不出来时原样返回机型串。</summary>
     public static string DisplayName(string? model)
     {

@@ -13,7 +13,7 @@
   const why = $derived(items.find((d) => d.id === UI.why) ?? (items.length && !items.some((d) => d.selectable) ? items[0] : null));
   const tag = (d) => (d.homeOnly ? t('badge.homeOnly') : d.password ? t('badge.password') : !d.ap2 && !d.selectable ? t('badge.ap1') : '');
   // 列只有九十来像素宽，型号写短：「HomePod（二代）」→「HomePod 二代」；全称在悬停提示里
-  const brief = (m) => String(m ?? '').replace(/\s*（第?\s*([\d一二三四五]+)\s*代）/, ' $1代').replace(/\s*\((\w+) generation\)/i, ' $1 gen');
+  const brief = (m) => String(m ?? '').replace(/\s*（第?\s*([\d一二三四五]+)\s*代）/, ' $1代').replace(/\s*\((\d+)\w* generation\)/i, ' gen $1');
   function wheel(e) { if (!s.over) return; e.preventDefault(); Scroll.x = Math.max(0, Math.min(s.over, Scroll.x + (e.deltaX || e.deltaY))); }
 </script>
 

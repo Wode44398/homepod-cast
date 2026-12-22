@@ -20,9 +20,11 @@ public sealed class DesignTimeDeviceDiscovery : IDeviceDiscovery, IDisposable
     public bool IsScanning => _scanning;
     public event EventHandler? Changed;
 
-    private static readonly DiscoveredDevice Bedroom = new(
+    private static string T(string zh, string en) => Localization.Loc.CurrentCulture == "en-US" ? en : zh;
+
+    private static DiscoveredDevice Bedroom => new(
         Id: "bedroom._raop._tcp.local",
-        Name: "卧室",
+        Name: T("卧室", "Bedroom"),
         Model: "AudioAccessory6,1",
         Address: IPAddress.Parse("192.168.1.120"),
         Port: 7000,
@@ -31,9 +33,9 @@ public sealed class DesignTimeDeviceDiscovery : IDeviceDiscovery, IDisposable
         HomeMembersOnly: false,
         Firmware: "AirTunes/960.13.1");
 
-    private static readonly DiscoveredDevice Study = new(
+    private static DiscoveredDevice Study => new(
         Id: "study._raop._tcp.local",
-        Name: "书房 mini",
+        Name: T("书房 mini", "Study mini"),
         Model: "AudioAccessory5,1",
         Address: IPAddress.Parse("192.168.1.117"),
         Port: 7000,
@@ -42,9 +44,9 @@ public sealed class DesignTimeDeviceDiscovery : IDeviceDiscovery, IDisposable
         HomeMembersOnly: false,
         Firmware: "AirTunes/960.13.1");
 
-    private static readonly DiscoveredDevice Living = new(
+    private static DiscoveredDevice Living => new(
         Id: "living._raop._tcp.local",
-        Name: "客厅 Apple TV",
+        Name: T("客厅 Apple TV", "Living Room"),
         Model: "AppleTV14,1",
         Address: IPAddress.Parse("192.168.1.60"),
         Port: 7000,
@@ -53,9 +55,9 @@ public sealed class DesignTimeDeviceDiscovery : IDeviceDiscovery, IDisposable
         HomeMembersOnly: true,
         Firmware: "AirTunes/770.8.1");
 
-    private static readonly DiscoveredDevice Legacy = new(
+    private static DiscoveredDevice Legacy => new(
         Id: "legacy._raop._tcp.local",
-        Name: "旧音箱",
+        Name: T("旧音箱", "Old Speaker"),
         Model: null,
         Address: IPAddress.Parse("192.168.1.88"),
         Port: 5000,

@@ -4,13 +4,15 @@
 
 Stream everything your Windows PC plays to an Apple HomePod, live, over AirPlay 2.
 
-![HomePod Cast](docs/screenshot.png)
+![HomePod Cast](docs/demo.webp)
 
 - **Any sound**: the whole system mix, one output device, or a single app.
 - **Low latency**: five presets, from roughly 145 ms to 1 s end to end. Optional calibration uses a microphone to find the lowest setting that works on your network.
 - **Lossless**: uncompressed 44.1 kHz / 16-bit PCM.
 - **Stays out of the way**: lives in the tray, starts with Windows, reconnects by itself, has a global shortcut.
 - **The window is a room**: your speaker sits on a shelf, and the sound is the light on the wall. Left channel warm, right channel cool. Light and dark themes, English and Chinese.
+
+![Light and dark themes](docs/screenshot.png)
 
 ## Install
 
