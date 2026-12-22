@@ -87,7 +87,7 @@ internal sealed class LatencyScan(Func<DiagnosticsSnapshot> read, Action<string>
                     floor = await SearchAsync(Measure).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { throw; }
-            catch (Exception ex) { log?.Invoke($"声学测试不可用，转静默估算 ({ex.GetType().Name})"); }
+            catch (Exception ex) { log?.Invoke(Msg.T($"声学测试不可用，转静默估算 ({ex.GetType().Name})", $"Acoustic test unavailable, estimating silently ({ex.GetType().Name})")); }
             finally { _trial = null; if (floor is null) { TrialMs = int.MinValue; _late.Clear(); } }
         }
         token.ThrowIfCancellationRequested();
@@ -104,14 +104,14 @@ internal sealed class LatencyScan(Func<DiagnosticsSnapshot> read, Action<string>
         token.ThrowIfCancellationRequested();
         var last = read();
         if (last.PacketsSent - first.PacketsSent < 200 || _late.Count < 30)
-            throw new InvalidOperationException("没有足够的稳态样本");
+            throw new InvalidOperationException(Msg.T("没有足够的稳态样本", "not enough steady samples"));
         _late.Sort();
         double tail = Math.Max(RawP99(), _late[(int)((_late.Count - 1) * .99)]);
         var plan = LatencyPlan.Combine(floor, arrival, net, _feedback, tail,
             last.RetransmitRequests - first.RetransmitRequests,
             last.CaptureDiscontinuities - first.CaptureDiscontinuities + last.SendErrors - first.SendErrors);
-        log?.Invoke($"校准 {(plan.Acoustic ? "聚合" : "静默估算")}，下限 {plan.FloorMs} ms，余量 {plan.ReserveMs} ms，" +
-                    $"RTT p95 {net.P95RttMs:F1} ms，反馈 {_feedback} ms，提前量落后 p99 {tail:F1} ms");
+        log?.Invoke(Msg.T($"校准 {(plan.Acoustic ? "聚合" : "静默估算")}，下限 {plan.FloorMs} ms，余量 {plan.ReserveMs} ms，", $"Calibration {(plan.Acoustic ? "combined" : "estimated")}, limit {plan.FloorMs} ms, margin {plan.ReserveMs} ms, ") +
+                    Msg.T($"RTT p95 {net.P95RttMs:F1} ms，反馈 {_feedback} ms，提前量落后 p99 {tail:F1} ms", $"RTT p95 {net.P95RttMs:F1} ms, feedback {_feedback} ms, lead lag p99 {tail:F1} ms"));
         return plan;
     }
 
@@ -202,7 +202,7 @@ internal sealed class LatencyScan(Func<DiagnosticsSnapshot> read, Action<string>
                 after.DroppedPackets != before.DroppedPackets || after.PaddedPackets != before.PaddedPackets)
                 return default;
             var result = trial.Assess(reference);
-            log?.Invoke($"校准 {targetMs} ms，识别 {result.Heard}/{pulses}，残差 {result.Offset:F1} ms");
+            log?.Invoke(Msg.T($"校准 {targetMs} ms，识别 {result.Heard}/{pulses}，残差 {result.Offset:F1} ms", $"Calibration {targetMs} ms, heard {result.Heard}/{pulses}, residual {result.Offset:F1} ms"));
             return result;
         }
         finally { _trial = null; }

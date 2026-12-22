@@ -332,7 +332,7 @@ public sealed class AudioPipeline
     private void EmitPacket(Span<byte> dst, bool underrun)
     {
         if (dst.Length < PacketBytes)
-            throw new ArgumentException($"目标缓冲至少要 {PacketBytes} 字节（352 帧 × 2ch × 2B）", nameof(dst));
+            throw new ArgumentException(Msg.T($"目标缓冲至少要 {PacketBytes} 字节（352 帧 × 2ch × 2B）", $"The target buffer needs at least {PacketBytes} bytes (352 frames × 2 ch × 2 B)"), nameof(dst));
 
         if (_opt.AutoDrift)
             _resampler.SetTrimPpm(_drift.Update(QueuedFrames, PacketSeconds));

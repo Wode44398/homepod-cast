@@ -97,12 +97,12 @@ public static class Tlv8
         while (offset < data.Length)
         {
             if (offset + 2 > data.Length)
-                throw new FormatException($"TLV8 头在偏移 {offset} 处被截断");
+                throw new FormatException(Msg.T($"TLV8 头在偏移 {offset} 处被截断", $"TLV8 header truncated at offset {offset}"));
 
             byte type = data[offset];
             int length = data[offset + 1];
             if (offset + 2 + length > data.Length)
-                throw new FormatException($"TLV8 值在偏移 {offset} 处被截断（声明 {length} 字节）");
+                throw new FormatException(Msg.T($"TLV8 值在偏移 {offset} 处被截断（声明 {length} 字节）", $"TLV8 value truncated at offset {offset} ({length} bytes declared)"));
 
             byte[] value = data.Slice(offset + 2, length).ToArray();
 
@@ -132,5 +132,5 @@ public static class Tlv8
     public static byte[] Require(this Dictionary<byte, byte[]> tlv, byte type, string what) =>
         tlv.TryGetValue(type, out byte[]? v)
             ? v
-            : throw new InvalidOperationException($"配对响应缺少 {what}（TLV 0x{type:X2}）");
+            : throw new InvalidOperationException(Msg.T($"配对响应缺少 {what}（TLV 0x{type:X2}）", $"The pairing response lacks {what} (TLV 0x{type:X2})"));
 }

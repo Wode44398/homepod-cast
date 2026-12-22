@@ -22,9 +22,9 @@ public sealed class DesignTimeDiagnosticsSource : IDiagnosticsSource
 
     public DesignTimeDiagnosticsSource()
     {
-        _events.Add("已建立 RTSP 会话");
-        _events.Add("SETUP 成功，latency=44100");
-        _events.Add("开始发送 RTP");
+        _events.Add(Msg.T("已建立 RTSP 会话", "RTSP session established"));
+        _events.Add(Msg.T("SETUP 成功，latency=44100", "SETUP succeeded, latency=44100"));
+        _events.Add(Msg.T("开始发送 RTP", "RTP streaming started"));
     }
 
     public DiagnosticsSnapshot Read()
@@ -35,7 +35,7 @@ public sealed class DesignTimeDiagnosticsSource : IDiagnosticsSource
         if (IsActive && sec > 20 && _retransmit < 3 && _rng.NextDouble() < 0.02)
         {
             _retransmit++;
-            _events.Insert(0, $"收到重传请求 seq={_rng.Next(1000, 60000)}");
+            _events.Insert(0, Msg.T($"收到重传请求 seq={_rng.Next(1000, 60000)}", $"Retransmit request received, seq={_rng.Next(1000, 60000)}"));
             if (_events.Count > 10) _events.RemoveAt(_events.Count - 1);
         }
 
@@ -63,7 +63,7 @@ public sealed class DesignTimeDiagnosticsSource : IDiagnosticsSource
             BufferTargetMs: target,
             EstimatedLatencyMs: IsActive ? (int)Math.Round(actual + LatencyPresets.FixedOverheadMs) : 0,
             TimingAgeMs: IsActive ? 1200 + _rng.Next(0, 1600) : -1,
-            CaptureBackend: IsActive ? "端点 loopback" : null);
+            CaptureBackend: IsActive ? Msg.T("端点 loopback", "Endpoint loopback") : null);
     }
 
     public IReadOnlyList<string> RecentEvents => _events;

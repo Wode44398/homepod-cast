@@ -122,8 +122,8 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
         {
             cts.Dispose();
             throw new InvalidOperationException(
-                "没有任何一块网卡能绑上 mDNS 组播（UDP 5353）。检查网卡是否都断开，"
-                + "以及是否被防火墙/其他 Bonjour 服务独占。");
+                Msg.T("没有任何一块网卡能绑上 mDNS 组播（UDP 5353）。检查网卡是否都断开，", "No network adapter could join mDNS multicast (UDP 5353). Check whether all adapters are disconnected, ")
+                + Msg.T("以及是否被防火墙/其他 Bonjour 服务独占。", "or whether a firewall or another Bonjour service has exclusive use of the port."));
         }
 
         MdnsCacheChanges cleared;
@@ -161,11 +161,11 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
         foreach (Socket socket in sockets)
         {
             try { socket.Dispose(); }
-            catch (Exception ex) { _options.Log?.Invoke($"关闭 socket 失败：{ex.Message}"); }
+            catch (Exception ex) { _options.Log?.Invoke(Msg.T($"关闭 socket 失败：{ex.Message}", $"Closing a socket failed: {ex.Message}")); }
         }
         try { await Task.WhenAll(tasks).ConfigureAwait(false); }
         catch (OperationCanceledException) { /* 正常收尾 */ }
-        catch (Exception ex) { _options.Log?.Invoke($"后台任务收尾异常：{ex.Message}"); }
+        catch (Exception ex) { _options.Log?.Invoke(Msg.T($"后台任务收尾异常：{ex.Message}", $"Background task ended with an error: {ex.Message}")); }
         cts.Dispose();
     }
 
@@ -275,7 +275,7 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
         }
         catch (Exception ex)
         {
-            _options.Log?.Invoke($"网卡 {local} 绑 mDNS 失败，跳过：{ex.Message}");
+            _options.Log?.Invoke(Msg.T($"网卡 {local} 绑 mDNS 失败，跳过：{ex.Message}", $"Adapter {local} could not bind mDNS, skipped: {ex.Message}"));
             socket?.Dispose();
             return null;
         }
@@ -300,7 +300,7 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
             catch (SocketException ex)
             {
                 // 单次收包失败（ICMP 不可达、网卡被拔）不该让整个浏览器停摆。
-                _options.Log?.Invoke($"收包失败：{ex.SocketErrorCode}");
+                _options.Log?.Invoke(Msg.T($"收包失败：{ex.SocketErrorCode}", $"Receiving failed: {ex.SocketErrorCode}"));
                 if (ex.SocketErrorCode is SocketError.Interrupted or SocketError.NotSocket) break;
                 continue;
             }
@@ -314,7 +314,7 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
             }
             catch (FormatException ex)
             {
-                _options.Log?.Invoke($"丢弃畸形 mDNS 报文：{ex.Message}");
+                _options.Log?.Invoke(Msg.T($"丢弃畸形 mDNS 报文：{ex.Message}", $"Dropped a malformed mDNS message: {ex.Message}"));
                 continue;
             }
 
@@ -339,7 +339,7 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
                 await SendQueryAsync(first && _options.UnicastFirstQuery, ct).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { break; }
-            catch (Exception ex) { _options.Log?.Invoke($"发查询失败：{ex.Message}"); }
+            catch (Exception ex) { _options.Log?.Invoke(Msg.T($"发查询失败：{ex.Message}", $"Sending a query failed: {ex.Message}")); }
             first = false;
 
             try { await Task.Delay(interval, ct).ConfigureAwait(false); }
@@ -381,7 +381,7 @@ public sealed class MdnsBrowser : IAirplayDiscovery, IDisposable
             catch (SocketException ex)
             {
                 IPAddress? local = (socket.LocalEndPoint as IPEndPoint)?.Address;
-                _options.Log?.Invoke($"从 {local} 发查询失败：{ex.SocketErrorCode}");
+                _options.Log?.Invoke(Msg.T($"从 {local} 发查询失败：{ex.SocketErrorCode}", $"Sending a query from {local} failed: {ex.SocketErrorCode}"));
             }
         }
     }

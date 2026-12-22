@@ -101,11 +101,11 @@ public sealed class PingNetworkProbe : INetworkProbe
             {
                 // 目标不可达、名字解析失败之类。算作一次丢包继续跑，不能让整次探测失败 ——
                 // 探测只是个锦上添花的建议，炸掉它会连累「已经连上了」的正常流程。
-                _log?.Invoke($"ping {device.Address} 失败：{ex.InnerException?.Message ?? ex.Message}");
+                _log?.Invoke(Msg.T($"ping {device.Address} 失败：{ex.InnerException?.Message ?? ex.Message}", $"ping {device.Address} failed: {ex.InnerException?.Message ?? ex.Message}"));
             }
             catch (SocketException ex)
             {
-                _log?.Invoke($"ping {device.Address} socket 失败：{ex.SocketErrorCode}");
+                _log?.Invoke(Msg.T($"ping {device.Address} socket 失败：{ex.SocketErrorCode}", $"ping {device.Address} socket failed: {ex.SocketErrorCode}"));
             }
         }
 
@@ -113,7 +113,7 @@ public sealed class PingNetworkProbe : INetworkProbe
         {
             // 一个都没回：可能设备根本不回 ICMP（HomePod 不保证回），也可能真断了。
             // 两者用 ICMP 分不开，所以如实报「未知」而不是「100% 丢包」。
-            _log?.Invoke($"{device.Address} 未回应任何 ICMP，链路质量未知，不建议降档。");
+            _log?.Invoke(Msg.T($"{device.Address} 未回应任何 ICMP，链路质量未知，不建议降档。", $"{device.Address} did not answer any ICMP; link quality unknown, a lower preset is not recommended."));
             return new NetworkProbeResult(double.NaN, double.NaN, isWired);
         }
 
@@ -171,7 +171,7 @@ public sealed class PingNetworkProbe : INetworkProbe
             return IsWiredInterface(nic, log);
         }
 
-        log?.Invoke($"出口地址 {local} 没匹配到任何网卡，按非有线处理。");
+        log?.Invoke(Msg.T($"出口地址 {local} 没匹配到任何网卡，按非有线处理。", $"Outgoing address {local} matches no network adapter; treated as not wired."));
         return false;
     }
 
@@ -190,7 +190,7 @@ public sealed class PingNetworkProbe : INetworkProbe
         catch (SocketException ex)
         {
             // 目标网段没有路由（设备刚掉线、切了 Wi-Fi）时会到这里。
-            log?.Invoke($"查不到到 {target} 的出口网卡：{ex.SocketErrorCode}");
+            log?.Invoke(Msg.T($"查不到到 {target} 的出口网卡：{ex.SocketErrorCode}", $"No outgoing adapter found for {target}: {ex.SocketErrorCode}"));
             return null;
         }
         catch (ObjectDisposedException)
@@ -217,7 +217,7 @@ public sealed class PingNetworkProbe : INetworkProbe
         if (VirtualAdapterMarkers.Any(marker => name.Contains(marker, StringComparison.Ordinal)))
         {
             // 虚拟适配器背后可能是 Wi-Fi，这里看不到。宁可不建议降档。
-            log?.Invoke($"出口网卡「{nic.Name}」疑似虚拟适配器，按非有线处理。");
+            log?.Invoke(Msg.T($"出口网卡「{nic.Name}」疑似虚拟适配器，按非有线处理。", $"Outgoing adapter \"{nic.Name}\" looks virtual; treated as not wired."));
             return false;
         }
 

@@ -198,8 +198,8 @@ public partial class App : Application
         // 所有网卡都绑不上时它会抛异常，吞掉的话表现为"永远扫不到设备"且毫无提示。
         _ = services.Discovery.StartAsync().ContinueWith(t =>
         {
-            string message = t.Exception?.GetBaseException().Message ?? "未知错误";
-            _log?.Write($"设备发现启动失败：{message}");
+            string message = t.Exception?.GetBaseException().Message ?? Msg.T("未知错误", "unknown error");
+            _log?.Write(Msg.T($"设备发现启动失败：{message}", $"Device discovery failed to start: {message}"));
             Dispatcher.BeginInvoke(() => _vm!.ReportError(Loc.F("S.Error.DiscoveryFailedFmt", message)));
         }, TaskContinuationOptions.OnlyOnFaulted);
 
@@ -232,8 +232,8 @@ public partial class App : Application
         // 事件同时写一份到磁盘（%APPDATA%\HomePodCast\logs，按天一个文件，留 7 天）。
         // 以前只有内存里的 500 条：「昨晚不知道什么时候没声音了」这种事，等发现时早就被冲掉了。
         _log = new SessionLog(SessionLog.DefaultDirectory);
-        _log.Write($"启动 HomePod Cast {typeof(App).Assembly.GetName().Version}，"
-                   + $"延迟档缓冲提前量 {_settings!.LatencyFrames * 1000 / 44100} ms，音源 {_settings.SourceKind}");
+        _log.Write(Msg.T($"启动 HomePod Cast {typeof(App).Assembly.GetName().Version}，", $"Starting HomePod Cast {typeof(App).Assembly.GetName().Version}, ")
+                   + Msg.T($"延迟档缓冲提前量 {_settings!.LatencyFrames * 1000 / 44100} ms，音源 {_settings.SourceKind}", $"latency preset lead {_settings!.LatencyFrames * 1000 / 44100} ms, source {_settings.SourceKind}"));
 
         var discovery = new MdnsDeviceDiscovery();
         var audio = new WasapiAudioSourceProvider();
@@ -244,7 +244,7 @@ public partial class App : Application
         audio.CaptureInvalidated += (_, _) =>
         {
             if (controller.Snapshot.State != SessionState.Streaming) return;
-            _ = controller.RestartCaptureAsync("音源或音频设备变了");
+            _ = controller.RestartCaptureAsync(Msg.T("音源或音频设备变了", "source or audio device changed"));
         };
 
         // 必须在第一次推流之前把音源选出来，否则 CreateCapture 会抛
@@ -294,7 +294,7 @@ public partial class App : Application
             {
                 why = $"{ex.GetType().Name}: {ex.Message}";
             }
-            _log?.Write($"新界面用不了（{why}），改用经典界面");
+            _log?.Write(Msg.T($"新界面用不了（{why}），改用经典界面", $"New UI unavailable ({why}), using the classic UI"));
         }
 
         var classic = new ClassicWindow(_vm!, _settings!, _store!, _theme!);
@@ -318,7 +318,7 @@ public partial class App : Application
             return;
         }
 
-        _log?.Write($"新界面起不来（{ex.GetType().Name}: {ex.Message}），改用经典界面");
+        _log?.Write(Msg.T($"新界面起不来（{ex.GetType().Name}: {ex.Message}），改用经典界面", $"New UI failed to start ({ex.GetType().Name}: {ex.Message}), using the classic UI"));
         bool wasVisible = web.IsVisible;
         var classic = new ClassicWindow(_vm!, _settings!, _store!, _theme!);
         classic.CloseRequested += OnMainCloseRequested;

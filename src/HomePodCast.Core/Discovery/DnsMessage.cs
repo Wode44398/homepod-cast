@@ -100,7 +100,7 @@ public sealed class DnsMessage
     {
         ArgumentNullException.ThrowIfNull(buffer);
         if (length < HeaderLength)
-            throw new FormatException($"DNS 报文只有 {length} 字节，装不下 12 字节头部");
+            throw new FormatException(Msg.T($"DNS 报文只有 {length} 字节，装不下 12 字节头部", $"The DNS message has only {length} bytes, less than the 12-byte header"));
         if (length > buffer.Length) length = buffer.Length;
 
         var span = new ReadOnlySpan<byte>(buffer, 0, length);
@@ -116,7 +116,7 @@ public sealed class DnsMessage
         for (int i = 0; i < qdCount; i++)
         {
             DnsName name = ReadName(buffer, length, ref pos);
-            if (pos + 4 > length) throw new FormatException("问题项被截断");
+            if (pos + 4 > length) throw new FormatException(Msg.T("问题项被截断", "Question truncated"));
             var type = (DnsRecordType)BinaryPrimitives.ReadUInt16BigEndian(span[pos..]);
             ushort cls = BinaryPrimitives.ReadUInt16BigEndian(span[(pos + 2)..]);
             pos += 4;
@@ -154,7 +154,7 @@ public sealed class DnsMessage
     {
         var span = new ReadOnlySpan<byte>(buffer, 0, length);
         DnsName name = ReadName(buffer, length, ref pos);
-        if (pos + 10 > length) throw new FormatException("资源记录头被截断");
+        if (pos + 10 > length) throw new FormatException(Msg.T("资源记录头被截断", "Resource record header truncated"));
 
         var type = (DnsRecordType)BinaryPrimitives.ReadUInt16BigEndian(span[pos..]);
         ushort rawClass = BinaryPrimitives.ReadUInt16BigEndian(span[(pos + 2)..]);
@@ -162,7 +162,7 @@ public sealed class DnsMessage
         int rdLength = BinaryPrimitives.ReadUInt16BigEndian(span[(pos + 8)..]);
         pos += 10;
 
-        if (pos + rdLength > length) throw new FormatException("rdata 被截断");
+        if (pos + rdLength > length) throw new FormatException(Msg.T("rdata 被截断", "rdata truncated"));
         int rdStart = pos;
         int rdEnd = pos + rdLength;
         bool cacheFlush = (rawClass & ClassTopBit) != 0;
@@ -246,12 +246,12 @@ public sealed class DnsMessage
 
         while (true)
         {
-            if (p >= length) throw new FormatException("域名被截断");
+            if (p >= length) throw new FormatException(Msg.T("域名被截断", "Domain name truncated"));
             byte len = buffer[p];
 
             if ((len & 0xC0) == 0xC0)
             {
-                if (p + 1 >= length) throw new FormatException("压缩指针被截断");
+                if (p + 1 >= length) throw new FormatException(Msg.T("压缩指针被截断", "Compression pointer truncated"));
                 int target = ((len & 0x3F) << 8) | buffer[p + 1];
                 if (!jumped)
                 {
@@ -259,14 +259,14 @@ public sealed class DnsMessage
                     jumped = true;
                 }
                 if (++jumps > MaxCompressionJumps)
-                    throw new FormatException("域名压缩指针成环");
-                if (target >= length) throw new FormatException("压缩指针指到报文外");
+                    throw new FormatException(Msg.T("域名压缩指针成环", "Compression pointer loop in a domain name"));
+                if (target >= length) throw new FormatException(Msg.T("压缩指针指到报文外", "Compression pointer points outside the message"));
                 p = target;
                 continue;
             }
 
             if ((len & 0xC0) != 0)
-                throw new FormatException($"未知的标签类型 0x{len:X2}");
+                throw new FormatException(Msg.T($"未知的标签类型 0x{len:X2}", $"Unknown label type 0x{len:X2}"));
 
             p++;
             if (len == 0)
@@ -274,7 +274,7 @@ public sealed class DnsMessage
                 if (!jumped) pos = p;
                 break;
             }
-            if (p + len > length) throw new FormatException("标签被截断");
+            if (p + len > length) throw new FormatException(Msg.T("标签被截断", "Label truncated"));
             labels.Add(Encoding.UTF8.GetString(buffer, p, len));
             p += len;
         }
@@ -330,7 +330,7 @@ public sealed class DnsMessage
         foreach (string label in name.Labels)
         {
             int len = Encoding.UTF8.GetBytes(label, dst[(pos + 1)..]);
-            if (len > 63) throw new ArgumentException($"标签 '{label}' 超过 63 字节", nameof(name));
+            if (len > 63) throw new ArgumentException(Msg.T($"标签 '{label}' 超过 63 字节", $"Label '{label}' is longer than 63 bytes"), nameof(name));
             dst[pos] = (byte)len;
             pos += 1 + len;
         }

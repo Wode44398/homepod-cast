@@ -167,7 +167,7 @@ public sealed class WasapiLoopbackCapture : WasapiCaptureBase
                 ComUtil.ThrowIfFailed(enumerator.GetDevice(_deviceId, out device),
                                       $"GetDevice({_deviceId})");
             }
-            if (device is null) throw new WasapiException("GetDefaultAudioEndpoint 返回了 null 设备", HResult.E_FAIL);
+            if (device is null) throw new WasapiException(Msg.T("GetDefaultAudioEndpoint 返回了 null 设备", "GetDefaultAudioEndpoint returned a null device"), HResult.E_FAIL);
 
             // 所有权立刻交给 cleanup（基类保证逆序执行，且 CreateClient 抛异常时也会执行）。
             // 必须**先转移再做后续操作**：如果先做 Activate 再转移，中途抛异常就会同时被

@@ -51,6 +51,7 @@ internal static partial class SelfCheck
         CheckHotkeyNormalization();
         CheckClassicWindowLoads();
         CheckWebBridge();       // 放最后：它会来回切语言和主题（结束时切回中文）
+        CheckEnglishOnly();
 
         Report.AppendLine($"---- {_pass} passed, {_fail} failed ----");
         string text = Report.ToString();

@@ -137,6 +137,9 @@ public sealed class StreamDiagnosticsSource(
 
     public IReadOnlyList<string> RecentEvents => log.Recent(10);
 
+    /// <summary>导出到哪个文件夹。null = 桌面。</summary>
+    public string? ExportDirectory { get; init; }
+
     /// <summary>
     /// 导出诊断包到桌面。
     ///
@@ -145,47 +148,47 @@ public sealed class StreamDiagnosticsSource(
     /// </summary>
     public async Task<string> ExportAsync(CancellationToken ct = default)
     {
-        string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        string path = Path.Combine(desktop, $"HomePodCast-诊断-{DateTime.Now:yyyyMMdd-HHmmss}.zip");
+        string desktop = ExportDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        string path = Path.Combine(desktop, Msg.T($"HomePodCast-诊断-{DateTime.Now:yyyyMMdd-HHmmss}.zip", $"HomePodCast-diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.zip"));
 
         DiagnosticsSnapshot d = controller.ReadDiagnostics();
         DiscoveredDevice? device = controller.CurrentDevice;
 
         var report = new StringBuilder();
-        report.AppendLine("HomePod Cast 诊断报告");
-        report.AppendLine($"生成时间   : {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+        report.AppendLine(Msg.T("HomePod Cast 诊断报告", "HomePod Cast diagnostics report"));
+        report.AppendLine(Msg.T($"生成时间   : {DateTime.Now:yyyy-MM-dd HH:mm:ss}", $"Generated    : {DateTime.Now:yyyy-MM-dd HH:mm:ss}"));
         report.AppendLine();
-        report.AppendLine("== 环境 ==");
-        report.AppendLine($"操作系统   : {Environment.OSVersion}");
-        report.AppendLine($"运行时     : {Environment.Version}");
-        report.AppendLine($"进程       : {(Environment.Is64BitProcess ? "x64" : "x86")}");
-        report.AppendLine($"ChaCha20   : {(HapCrypto.UsesNativeImplementation ? "系统实现" : "托管兜底")}");
-        report.AppendLine($"渲染模式   : {(settings.SoftwareRendering ? "软件（已降级）" : "硬件")}");
-        report.AppendLine($"进程 loopback: {(ProcessLoopbackCapture.IsSupported ? "可用" : "不可用")}");
+        report.AppendLine(Msg.T("== 环境 ==", "== Environment =="));
+        report.AppendLine(Msg.T($"操作系统   : {Environment.OSVersion}", $"OS           : {Environment.OSVersion}"));
+        report.AppendLine(Msg.T($"运行时     : {Environment.Version}", $"Runtime      : {Environment.Version}"));
+        report.AppendLine(Msg.T($"进程       : {(Environment.Is64BitProcess ? "x64" : "x86")}", $"Process      : {(Environment.Is64BitProcess ? "x64" : "x86")}"));
+        report.AppendLine(Msg.T($"ChaCha20   : {(HapCrypto.UsesNativeImplementation ? "系统实现" : "托管兜底")}", $"ChaCha20     : {(HapCrypto.UsesNativeImplementation ? "system" : "managed fallback")}"));
+        report.AppendLine(Msg.T($"渲染模式   : {(settings.SoftwareRendering ? "软件（已降级）" : "硬件")}", $"Rendering    : {(settings.SoftwareRendering ? "software" : "hardware")}"));
+        report.AppendLine(Msg.T($"进程 loopback: {(ProcessLoopbackCapture.IsSupported ? "可用" : "不可用")}", $"App loopback : {(ProcessLoopbackCapture.IsSupported ? "available" : "unavailable")}"));
         report.AppendLine();
-        report.AppendLine("== 会话 ==");
-        report.AppendLine($"状态       : {controller.Snapshot.State}");
-        report.AppendLine($"设备       : {device?.Name ?? "无"} {device?.Model} {device?.Address}");
-        report.AppendLine($"固件       : {device?.Firmware ?? "未知"}");
+        report.AppendLine(Msg.T("== 会话 ==", "== Session =="));
+        report.AppendLine(Msg.T($"状态       : {controller.Snapshot.State}", $"State        : {controller.Snapshot.State}"));
+        report.AppendLine(Msg.T($"设备       : {device?.Name ?? "无"} {device?.Model} {device?.Address}", $"Device       : {device?.Name ?? "none"} {device?.Model} {device?.Address}"));
+        report.AppendLine(Msg.T($"固件       : {device?.Firmware ?? "未知"}", $"Firmware     : {device?.Firmware ?? "unknown"}"));
         var tuning = controller.Tuning;
-        report.AppendLine($"延迟档     : {LatencyPresets.FromFrames(settings.LatencyFrames).Key}，生效提前量 {d.BufferTargetMs:F0} ms");
+        report.AppendLine(Msg.T($"延迟档     : {LatencyPresets.FromFrames(settings.LatencyFrames).Key}，生效提前量 {d.BufferTargetMs:F0} ms", $"Latency      : {LatencyPresets.FromFrames(settings.LatencyFrames).Key}, effective lead {d.BufferTargetMs:F0} ms"));
         if (tuning.Plan is { } plan)
-            report.AppendLine($"延迟校准   : {(plan.Acoustic ? "聚合" : "静默估算")}，下限 {plan.FloorMs} ms，余量 {plan.ReserveMs} ms，动态追加 {tuning.Guard} ms");
-        report.AppendLine($"音量       : {controller.Volume}% = {controller.VolumeDbfs:F1} dBFS{(controller.IsMuted ? "（静音）" : "")}");
+            report.AppendLine(Msg.T($"延迟校准   : {(plan.Acoustic ? "聚合" : "静默估算")}，下限 {plan.FloorMs} ms，余量 {plan.ReserveMs} ms，动态追加 {tuning.Guard} ms", $"Calibration  : {(plan.Acoustic ? "combined" : "estimated")}, limit {plan.FloorMs} ms, margin {plan.ReserveMs} ms, extra {tuning.Guard} ms"));
+        report.AppendLine(Msg.T($"音量       : {controller.Volume}% = {controller.VolumeDbfs:F1} dBFS{(controller.IsMuted ? "（静音）" : "")}", $"Volume       : {controller.Volume}% = {controller.VolumeDbfs:F1} dBFS{(controller.IsMuted ? " (muted)" : "")}"));
         report.AppendLine();
-        report.AppendLine("== 统计 ==");
-        report.AppendLine($"已推流     : {d.Elapsed:hh\\:mm\\:ss}");
-        report.AppendLine($"已发包/帧  : {d.PacketsSent} / {d.FramesSent}");
-        report.AppendLine($"重传请求/应答: {d.RetransmitRequests} / {d.RetransmitAnswered}");
-        report.AppendLine($"缓冲提前量 : 实测 {d.BufferActualMs:F1} ms（目标 {d.BufferTargetMs:F0}），估计端到端 {d.EstimatedLatencyMs} ms");
-        report.AppendLine($"提前量修正 : 补 {d.PaddedPackets} 包静音，丢 {d.DroppedPackets} 包");
-        report.AppendLine($"采集       : {d.CaptureBackend ?? "未在采集"}，断点 {d.CaptureDiscontinuities}，重建 {d.CaptureRebuilds}");
-        report.AppendLine($"链路       : 上次对表 {d.TimingAgeMs} ms 前，重连 {d.Reconnects} 次，发送失败 {d.SendErrors}");
-        report.AppendLine($"时钟微调   : {d.ClockDriftPpm:F2} ppm，重采样比 {d.ResampleRatio:F9}");
-        report.AppendLine($"RTSP 往返  : {d.RtspRoundTripMs} ms");
+        report.AppendLine(Msg.T("== 统计 ==", "== Statistics =="));
+        report.AppendLine(Msg.T($"已推流     : {d.Elapsed:hh\\:mm\\:ss}", $"Streamed     : {d.Elapsed:hh\\:mm\\:ss}"));
+        report.AppendLine(Msg.T($"已发包/帧  : {d.PacketsSent} / {d.FramesSent}", $"Packets/frames: {d.PacketsSent} / {d.FramesSent}"));
+        report.AppendLine(Msg.T($"重传请求/应答: {d.RetransmitRequests} / {d.RetransmitAnswered}", $"Retransmits requested/answered: {d.RetransmitRequests} / {d.RetransmitAnswered}"));
+        report.AppendLine(Msg.T($"缓冲提前量 : 实测 {d.BufferActualMs:F1} ms（目标 {d.BufferTargetMs:F0}），估计端到端 {d.EstimatedLatencyMs} ms", $"Buffer lead  : measured {d.BufferActualMs:F1} ms (target {d.BufferTargetMs:F0}), estimated end to end {d.EstimatedLatencyMs} ms"));
+        report.AppendLine(Msg.T($"提前量修正 : 补 {d.PaddedPackets} 包静音，丢 {d.DroppedPackets} 包", $"Corrections  : {d.PaddedPackets} silent packets added, {d.DroppedPackets} packets dropped"));
+        report.AppendLine(Msg.T($"采集       : {d.CaptureBackend ?? "未在采集"}，断点 {d.CaptureDiscontinuities}，重建 {d.CaptureRebuilds}", $"Capture      : {d.CaptureBackend ?? "not capturing"}, gaps {d.CaptureDiscontinuities}, rebuilds {d.CaptureRebuilds}"));
+        report.AppendLine(Msg.T($"链路       : 上次对表 {d.TimingAgeMs} ms 前，重连 {d.Reconnects} 次，发送失败 {d.SendErrors}", $"Link         : last clock sync {d.TimingAgeMs} ms ago, {d.Reconnects} reconnects, {d.SendErrors} send errors"));
+        report.AppendLine(Msg.T($"时钟微调   : {d.ClockDriftPpm:F2} ppm，重采样比 {d.ResampleRatio:F9}", $"Clock drift  : {d.ClockDriftPpm:F2} ppm, resample ratio {d.ResampleRatio:F9}"));
+        report.AppendLine(Msg.T($"RTSP 往返  : {d.RtspRoundTripMs} ms", $"RTSP RTT     : {d.RtspRoundTripMs} ms"));
         report.AppendLine();
-        report.AppendLine("注：HomePod 对「音频能不能解密」零反馈，协议层面没有「有没有声音」的自检手段。");
-        report.AppendLine("    统计全绿不等于扬声器在响。");
+        report.AppendLine(Msg.T("注：HomePod 对「音频能不能解密」零反馈，协议层面没有「有没有声音」的自检手段。", "Note: the HomePod gives no feedback on whether it can decrypt the audio, so the protocol offers no way to check for actual sound."));
+        report.AppendLine(Msg.T("    统计全绿不等于扬声器在响。", "      Healthy statistics do not prove that the speaker is audible."));
 
         var events = new StringBuilder();
         foreach (string line in log.Recent(SessionLog.Capacity)) events.AppendLine(line);
@@ -193,8 +196,8 @@ public sealed class StreamDiagnosticsSource(
         await Task.Run(() =>
         {
             using var zip = new ZipArchive(File.Create(path), ZipArchiveMode.Create);
-            Write(zip, "诊断报告.txt", report.ToString());
-            Write(zip, "事件日志.txt", events.ToString());
+            Write(zip, Msg.T("诊断报告.txt", "report.txt"), report.ToString());
+            Write(zip, Msg.T("事件日志.txt", "events.txt"), events.ToString());
 
             // 磁盘上那几天的日志一起带上：问题往往发生在很久以前，内存里的 500 条早就翻过去了。
             if (log.Directory is { } dir && System.IO.Directory.Exists(dir))
@@ -213,7 +216,7 @@ public sealed class StreamDiagnosticsSource(
             }
         }, ct).ConfigureAwait(false);
 
-        log.Write($"诊断已导出到 {path}");
+        log.Write(Msg.T($"诊断已导出到 {path}", $"Diagnostics exported to {path}"));
         return path;
 
         static void Write(ZipArchive zip, string name, string content)
@@ -258,7 +261,7 @@ public static class AudioSourceRestore
         catch (Exception ex)
         {
             // 上次的端点/进程没了。退回系统混音，别把用户卡死。
-            log?.Invoke($"恢复上次音源失败（{ex.Message}），退回系统声音");
+            log?.Invoke(Msg.T($"恢复上次音源失败（{ex.Message}），退回系统声音", $"Restoring the last source failed ({ex.Message}), using system audio"));
             settings.SourceKind = AudioSourceKind.SystemMix;
             await provider.SelectSystemMixAsync().ConfigureAwait(false);
         }

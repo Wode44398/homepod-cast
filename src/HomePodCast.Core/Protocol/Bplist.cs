@@ -114,7 +114,7 @@ public static class Bplist
     private static int Flatten(object? value, List<Node> nodes, int depth)
     {
         if (depth > MaxDepth)
-            throw new BplistException($"对象嵌套超过 {MaxDepth} 层，多半是自引用的环");
+            throw new BplistException(Msg.T($"对象嵌套超过 {MaxDepth} 层，多半是自引用的环", $"Objects nested deeper than {MaxDepth} levels, probably a cycle"));
 
         switch (value)
         {
@@ -246,7 +246,7 @@ public static class Bplist
             case ulong v: signed = (long)v; break;
             default:
                 throw new NotSupportedException(
-                    $"bplist 不支持写出类型 {value?.GetType().FullName ?? "null"}");
+                    Msg.T($"bplist 不支持写出类型 {value?.GetType().FullName ?? "null"}", $"bplist cannot write type {value?.GetType().FullName ?? "null"}"));
         }
 
         if (signed < 0)
@@ -319,15 +319,15 @@ public static class Bplist
     /// <summary>解析 <c>bplist00</c>，顶层必须是 dict（SETUP 响应都是）。</summary>
     public static Dictionary<string, object?> Read(ReadOnlySpan<byte> bytes) =>
         ReadValue(bytes) as Dictionary<string, object?>
-        ?? throw new BplistException("bplist 顶层不是 dict");
+        ?? throw new BplistException(Msg.T("bplist 顶层不是 dict", "The bplist root is not a dict"));
 
     /// <summary>解析任意顶层类型。</summary>
     public static object? ReadValue(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length < Magic.Length + TrailerLength)
-            throw new BplistException($"bplist 太短：{bytes.Length} 字节");
+            throw new BplistException(Msg.T($"bplist 太短：{bytes.Length} 字节", $"The bplist is too short: {bytes.Length} bytes"));
         if (!bytes[..Magic.Length].SequenceEqual(Magic))
-            throw new BplistException("bplist 魔数不是 bplist00");
+            throw new BplistException(Msg.T("bplist 魔数不是 bplist00", "The bplist magic is not bplist00"));
 
         ReadOnlySpan<byte> trailer = bytes[^TrailerLength..];
         int offsetIntSize = trailer[6];
@@ -336,14 +336,14 @@ public static class Bplist
         ulong topObject = BinaryPrimitives.ReadUInt64BigEndian(trailer[16..]);
         ulong offsetTableStart = BinaryPrimitives.ReadUInt64BigEndian(trailer[24..]);
 
-        if (offsetIntSize is < 1 or > 8) throw new BplistException($"非法的 offset 宽度 {offsetIntSize}");
-        if (objectRefSize is < 1 or > 8) throw new BplistException($"非法的 objectRef 宽度 {objectRefSize}");
-        if (numObjects > int.MaxValue) throw new BplistException("对象数超出可处理范围");
-        if (topObject >= numObjects) throw new BplistException("trailer 里的顶层对象编号越界");
+        if (offsetIntSize is < 1 or > 8) throw new BplistException(Msg.T($"非法的 offset 宽度 {offsetIntSize}", $"Invalid offset size {offsetIntSize}"));
+        if (objectRefSize is < 1 or > 8) throw new BplistException(Msg.T($"非法的 objectRef 宽度 {objectRefSize}", $"Invalid objectRef size {objectRefSize}"));
+        if (numObjects > int.MaxValue) throw new BplistException(Msg.T("对象数超出可处理范围", "Too many objects"));
+        if (topObject >= numObjects) throw new BplistException(Msg.T("trailer 里的顶层对象编号越界", "The root object index in the trailer is out of range"));
 
         long tableBytes = (long)numObjects * offsetIntSize;
         if (offsetTableStart + (ulong)tableBytes > (ulong)(bytes.Length - TrailerLength))
-            throw new BplistException("偏移表越界");
+            throw new BplistException(Msg.T("偏移表越界", "The offset table is out of range"));
 
         long[] offsets = new long[(int)numObjects];
         for (int i = 0; i < offsets.Length; i++)
@@ -351,7 +351,7 @@ public static class Bplist
             offsets[i] = (long)ReadBigEndian(
                 bytes.Slice((int)offsetTableStart + i * offsetIntSize, offsetIntSize));
             if (offsets[i] < 0 || offsets[i] >= bytes.Length)
-                throw new BplistException($"第 {i} 号对象的偏移 {offsets[i]} 越界");
+                throw new BplistException(Msg.T($"第 {i} 号对象的偏移 {offsets[i]} 越界", $"Offset {offsets[i]} of object {i} is out of range"));
         }
 
         var reader = new Reader(bytes, offsets, objectRefSize);
@@ -366,8 +366,8 @@ public static class Bplist
 
         public object? ReadObject(int index, int depth)
         {
-            if (depth > MaxDepth) throw new BplistException("对象嵌套过深，多半是环");
-            if ((uint)index >= _offsets.Length) throw new BplistException($"对象编号 {index} 越界");
+            if (depth > MaxDepth) throw new BplistException(Msg.T("对象嵌套过深，多半是环", "Objects nested too deeply, probably a cycle"));
+            if ((uint)index >= _offsets.Length) throw new BplistException(Msg.T($"对象编号 {index} 越界", $"Object index {index} is out of range"));
 
             int pos = (int)_offsets[index];
             byte marker = _data[pos];
@@ -384,7 +384,7 @@ public static class Bplist
                         0x8 => false,
                         0x9 => true,
                         0xF => null, // fill，按 null 处理
-                        _ => throw new BplistException($"未知的简单标记 0x{marker:X2}"),
+                        _ => throw new BplistException(Msg.T($"未知的简单标记 0x{marker:X2}", $"Unknown simple marker 0x{marker:X2}")),
                     };
 
                 case TypeInt:
@@ -410,7 +410,7 @@ public static class Bplist
                             BinaryPrimitives.ReadUInt32BigEndian(_data.Slice(pos, 4))),
                         8 => BitConverter.UInt64BitsToDouble(
                             BinaryPrimitives.ReadUInt64BigEndian(_data.Slice(pos, 8))),
-                        _ => throw new BplistException($"real 的宽度 {size} 不支持"),
+                        _ => throw new BplistException(Msg.T($"real 的宽度 {size} 不支持", $"Unsupported real size {size}")),
                     };
                 }
 
@@ -469,14 +469,14 @@ public static class Bplist
                         int valueRef = (int)ReadBigEndian(
                             _data.Slice(pos + (count + i) * _refSize, _refSize));
                         if (ReadObject(keyRef, depth + 1) is not string key)
-                            throw new BplistException("dict 的键不是字符串");
+                            throw new BplistException(Msg.T("dict 的键不是字符串", "A dict key is not a string"));
                         dict[key] = ReadObject(valueRef, depth + 1);
                     }
                     return dict;
                 }
 
                 default:
-                    throw new BplistException($"未知的对象类型 0x{type:X1}（标记 0x{marker:X2}）");
+                    throw new BplistException(Msg.T($"未知的对象类型 0x{type:X1}（标记 0x{marker:X2}）", $"Unknown object type 0x{type:X1} (marker 0x{marker:X2})"));
             }
         }
 
@@ -487,12 +487,12 @@ public static class Bplist
 
             byte lengthMarker = _data[pos];
             if ((lengthMarker >> 4) != TypeInt)
-                throw new BplistException($"长度前缀不是整数对象（标记 0x{lengthMarker:X2}）");
+                throw new BplistException(Msg.T($"长度前缀不是整数对象（标记 0x{lengthMarker:X2}）", $"The length prefix is not an integer object (marker 0x{lengthMarker:X2})"));
             int size = 1 << (lengthMarker & 0x0F);
             pos++;
             long length = (long)ReadBigEndian(_data.Slice(pos, size));
             pos += size;
-            if (length is < 0 or > int.MaxValue) throw new BplistException($"非法长度 {length}");
+            if (length is < 0 or > int.MaxValue) throw new BplistException(Msg.T($"非法长度 {length}", $"Invalid length {length}"));
             return (int)length;
         }
     }
@@ -510,7 +510,7 @@ public static class Bplist
     public static int GetInt32(this IReadOnlyDictionary<string, object?> dict, string key) =>
         dict.TryGetValue(key, out object? v) && v is long l && l is >= int.MinValue and <= int.MaxValue
             ? (int)l
-            : throw new BplistException($"bplist 里缺少整数字段 \"{key}\"");
+            : throw new BplistException(Msg.T($"bplist 里缺少整数字段 \"{key}\"", $"The bplist lacks the integer field \"{key}\""));
 
     /// <summary>缺字段或类型不对时返回默认值（<c>eventPort</c> 在 pyatv 里就是这么兜底的）。</summary>
     public static int GetInt32OrDefault(this IReadOnlyDictionary<string, object?> dict, string key, int fallback) =>

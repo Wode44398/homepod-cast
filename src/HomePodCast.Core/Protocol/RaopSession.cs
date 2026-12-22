@@ -268,7 +268,7 @@ public sealed class RaopSession : IDisposable
             catch (OperationCanceledException)
             {
                 throw new IOException(
-                    $"连接 {_options.Host}:{_options.Port} 超时（{_options.ConnectTimeoutMs} ms），设备可能不在线");
+                    Msg.T($"连接 {_options.Host}:{_options.Port} 超时（{_options.ConnectTimeoutMs} ms），设备可能不在线", $"connecting to {_options.Host}:{_options.Port} timed out ({_options.ConnectTimeoutMs} ms), the device may be offline"));
             }
         }
         _tcpStream = _tcp.GetStream();
@@ -285,22 +285,22 @@ public sealed class RaopSession : IDisposable
         _rtsp = new RtspClient(plain, localIp, timeoutMs: _options.RtspTimeoutMs, log: _log);
         Dictionary<string, object?> info = _rtsp.Info();
         InitialVolumeDbfs = info.GetDoubleOrNull("initialVolume");
-        _log?.Invoke($"/info: {info.Count} 个字段，initialVolume={InitialVolumeDbfs?.ToString(CultureInfo.InvariantCulture) ?? "无"}");
+        _log?.Invoke(Msg.T($"/info: {info.Count} 个字段，initialVolume={InitialVolumeDbfs?.ToString(CultureInfo.InvariantCulture) ?? "无"}", $"/info: {info.Count} fields, initialVolume={InitialVolumeDbfs?.ToString(CultureInfo.InvariantCulture) ?? "none"}"));
 
         // 3..5 —— 瞬态配对
         SetState(RaopSessionState.Pairing);
         var pairing = new TransientPairing(plain, log: _log);
         PairingResult keys = pairing.Pair();
-        _log?.Invoke("配对完成，服务器证明校验：" + pairing.ServerProofVerified switch
+        _log?.Invoke(Msg.T("配对完成，服务器证明校验：", "Pairing complete, server proof: ") + pairing.ServerProofVerified switch
         {
-            true => "通过",
-            false => "不通过",
-            null => "M4 未带证明，跳过",
+            true => Msg.T("通过", "verified"),
+            false => Msg.T("不通过", "rejected"),
+            null => Msg.T("M4 未带证明，跳过", "not included in M4, skipped"),
         });
         if (_options.AbortOnServerProofMismatch && pairing.ServerProofVerified == false)
             throw new PairingException(
-                "服务器证明校验不通过：双方算出的 K 不一致，继续下去只会变成\"连上了没声音\"。"
-                + "若确认是我们这边的 padding 口径问题，把 AbortOnServerProofMismatch 关掉可放行");
+                Msg.T("服务器证明校验不通过：双方算出的 K 不一致，继续下去只会变成\"连上了没声音\"。", "The server proof does not match: both sides derived a different K, and continuing would connect without sound. ")
+                + Msg.T("若确认是我们这边的 padding 口径问题，把 AbortOnServerProofMismatch 关掉可放行", "If the cause is padding on this side, turn off AbortOnServerProofMismatch to continue anyway"));
 
         // 6 —— 同一条 TCP 切 HAP 封帧
         _controlSession = new HapSession(_tcpStream, _tcpStream, keys.WriteKey, keys.ReadKey);
@@ -313,10 +313,10 @@ public sealed class RaopSession : IDisposable
         // 8 —— SETUP #1
         Dictionary<string, object?> setup1 = _rtsp.Setup(BuildSetup1Body(_timing.Port));
         EventPort = setup1.GetInt32OrDefault("eventPort", 0); // pyatv 也是 .get(..., 0) 兜底
-        _log?.Invoke($"SETUP #1 完成，eventPort={EventPort}");
+        _log?.Invoke(Msg.T($"SETUP #1 完成，eventPort={EventPort}", $"SETUP #1 complete, eventPort={EventPort}"));
         if (EventPort <= 0)
             throw new IOException(
-                "SETUP #1 响应里没有可用的 eventPort —— 没有事件通道 HomePod 不会出声（§A3）");
+                Msg.T("SETUP #1 响应里没有可用的 eventPort —— 没有事件通道 HomePod 不会出声（§A3）", "The SETUP #1 response has no usable eventPort; without an event channel the HomePod stays silent (§A3)"));
 
         // 9 —— 事件通道。**必须有活着的读线程**：不应答的话设备 30.1 秒后连 RTSP 一起掐
         _events = new EventChannel(receiver.ToString(), EventPort, keys.HkdfIkm, log: _log);
@@ -342,14 +342,14 @@ public sealed class RaopSession : IDisposable
             BuildSetup2Body(shk, localControlPort, _rtsp.SessionId));
         var streams = setup2.TryGetValue("streams", out object? s) ? s as List<object?> : null;
         if (streams is not { Count: > 0 } || streams[0] is not Dictionary<string, object?> stream)
-            throw new IOException("SETUP #2 响应里没有 streams[0]");
+            throw new IOException(Msg.T("SETUP #2 响应里没有 streams[0]", "The SETUP #2 response has no streams[0]"));
         DataPort = stream.GetInt32("dataPort");
         ControlPort = stream.GetInt32("controlPort");
         ArrivalToRenderLatencyMs = stream.TryGetValue("arrivalToRenderLatencyMs", out object? a) && a is long ms
             ? (int)ms
             : null;
-        _log?.Invoke($"SETUP #2 完成，dataPort={DataPort} controlPort={ControlPort}"
-                     + $" arrivalToRenderLatencyMs={ArrivalToRenderLatencyMs?.ToString(CultureInfo.InvariantCulture) ?? "无"}");
+        _log?.Invoke(Msg.T($"SETUP #2 完成，dataPort={DataPort} controlPort={ControlPort}", $"SETUP #2 complete, dataPort={DataPort} controlPort={ControlPort}")
+                     + Msg.T($" arrivalToRenderLatencyMs={ArrivalToRenderLatencyMs?.ToString(CultureInfo.InvariantCulture) ?? "无"}", $" arrivalToRenderLatencyMs={ArrivalToRenderLatencyMs?.ToString(CultureInfo.InvariantCulture) ?? "none"}"));
 
         // 12 —— 音频发送器
         ushort initialSeq = RandomUInt16();
@@ -379,14 +379,14 @@ public sealed class RaopSession : IDisposable
                 CultureInfo.InvariantCulture, out int audioLatency)
                 ? audioLatency
                 : null;
-        _log?.Invoke($"RECORD 完成，Audio-Latency={RecordAudioLatency?.ToString(CultureInfo.InvariantCulture) ?? "无"}");
+        _log?.Invoke(Msg.T($"RECORD 完成，Audio-Latency={RecordAudioLatency?.ToString(CultureInfo.InvariantCulture) ?? "无"}", $"RECORD complete, Audio-Latency={RecordAudioLatency?.ToString(CultureInfo.InvariantCulture) ?? "none"}"));
 
         _rtsp.Flush(audio.InitialSeq, audio.FirstRtptime);
 
         // 17 —— 初始音量：/info 给了就用它，没给就按 pyatv 的 33%
         double dbfs = InitialVolumeDbfs ?? PercentToDbfs(33);
         try { _rtsp.SetVolume(dbfs); }
-        catch (Exception ex) { _log?.Invoke($"设初始音量失败（忽略）：{ex.Message}"); }
+        catch (Exception ex) { _log?.Invoke(Msg.T($"设初始音量失败（忽略）：{ex.Message}", $"Setting the initial volume failed (ignored): {ex.Message}")); }
     }
 
     /// <summary>
@@ -399,7 +399,7 @@ public sealed class RaopSession : IDisposable
         if (volume is not null)
         {
             CurrentDeviceVolumeDbfs = volume;
-            _log?.Invoke($"设备推送：音量现在是 {volume.Value.ToString(CultureInfo.InvariantCulture)} dBFS");
+            _log?.Invoke(Msg.T($"设备推送：音量现在是 {volume.Value.ToString(CultureInfo.InvariantCulture)} dBFS", $"Device update: volume is now {volume.Value.ToString(CultureInfo.InvariantCulture)} dBFS"));
         }
         DeviceEventReceived?.Invoke(this, e);
     }
@@ -420,7 +420,7 @@ public sealed class RaopSession : IDisposable
         RaopSessionState state = State;
         if (state is RaopSessionState.Error or RaopSessionState.Closed or RaopSessionState.Reconnecting) return;
 
-        string message = $"设备关闭了事件通道（{reason}）";
+        string message = Msg.T($"设备关闭了事件通道（{reason}）", $"the device closed the event channel ({reason})");
         _log?.Invoke(message);
         LastError = message;
         SetState(RaopSessionState.Error, message);
@@ -497,14 +497,14 @@ public sealed class RaopSession : IDisposable
                 catch (Exception ex)
                 {
                     consecutiveFailures++;
-                    _log?.Invoke($"feedback 失败（第 {consecutiveFailures} 次连续）：{ex.Message}");
+                    _log?.Invoke(Msg.T($"feedback 失败（第 {consecutiveFailures} 次连续）：{ex.Message}", $"feedback failed ({consecutiveFailures} in a row): {ex.Message}"));
 
                     if (consecutiveFailures < DeadLinkFeedbackFailures) continue;
                     if (token.IsCancellationRequested) return;
 
                     // 连续失败到阈值：控制通道确实没了。报出去让上层按退避重连。
                     // 这里只置状态、不自己 Close()——Close 会把 feedback 线程自己 join 掉。
-                    string message = $"控制通道已断开（feedback 连续失败 {consecutiveFailures} 次）";
+                    string message = Msg.T($"控制通道已断开（feedback 连续失败 {consecutiveFailures} 次）", $"the control channel was lost (feedback failed {consecutiveFailures} times in a row)");
                     _log?.Invoke(message);
                     LastError = message;
                     SetState(RaopSessionState.Error, message);
@@ -532,9 +532,9 @@ public sealed class RaopSession : IDisposable
     public void BeginStreaming(long extraLeadFrames = 0)
     {
         if (State != RaopSessionState.Connected)
-            throw new InvalidOperationException($"只能从 Connected 进入 Streaming，当前是 {State}");
+            throw new InvalidOperationException(Msg.T($"只能从 Connected 进入 Streaming，当前是 {State}", $"Streaming can only start from Connected; the current state is {State}"));
 
-        AudioSender audio = _audio ?? throw new InvalidOperationException("会话还没建立");
+        AudioSender audio = _audio ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"));
         if (audio.PacketsSent == 0)
         {
             // 锚点往过去挪 AnchorAdvanceFrames：每一帧的播放时刻都提前这么多（见该选项的注释）
@@ -543,14 +543,14 @@ public sealed class RaopSession : IDisposable
             // 再让 1 秒一次的循环接上。整条会话的第一个 sync 就是这一个。
             _sync?.SendImmediate(markAsFirst: true);
             _sync?.Start();
-            _log?.Invoke("时间轴已锚定到当前时刻，首个 sync 包已发出，sync 循环启动");
+            _log?.Invoke(Msg.T("时间轴已锚定到当前时刻，首个 sync 包已发出，sync 循环启动", "Timeline anchored, first sync packet sent, sync loop started"));
         }
         else
         {
             // 已经推过包的会话不能重锚（rtptime 会倒退）。停了再推请走完整重连 ——
             // 这与"切延迟档 = TEARDOWN + 重建"是同一条规则。
-            _log?.Invoke($"警告：已发过 {audio.PacketsSent} 包，时间轴不再重锚；"
-                         + "停止后重新推流请重建会话");
+            _log?.Invoke(Msg.T($"警告：已发过 {audio.PacketsSent} 包，时间轴不再重锚；", $"Warning: {audio.PacketsSent} packets already sent, the timeline is not anchored again; ")
+                         + Msg.T("停止后重新推流请重建会话", "rebuild the session to stream again after stopping"));
         }
 
         SetState(RaopSessionState.Streaming);
@@ -558,15 +558,15 @@ public sealed class RaopSession : IDisposable
 
     /// <summary>发一包 PCM（1408 字节，s16 **大端** 交错立体声 44100 Hz）。</summary>
     public void SendPcm(ReadOnlySpan<byte> pcm) =>
-        (_audio ?? throw new InvalidOperationException("会话还没建立")).SendPcm(pcm);
+        (_audio ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"))).SendPcm(pcm);
 
     /// <summary>采集欠载时补一包静音，保持时间轴连续。</summary>
     public void SendSilence() =>
-        (_audio ?? throw new InvalidOperationException("会话还没建立")).SendSilence();
+        (_audio ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"))).SendSilence();
 
     /// <summary>连补若干包静音，把落后于墙钟的时间轴追回来。</summary>
     public void SendSilence(int packets) =>
-        (_audio ?? throw new InvalidOperationException("会话还没建立")).SendSilence(packets);
+        (_audio ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"))).SendSilence(packets);
 
     /// <summary>
     /// 流中途把「rtptime ↔ 播放时刻」整体平移 <paramref name="deltaFrames"/> 帧（正 = 往后播，延迟变大），
@@ -574,7 +574,7 @@ public sealed class RaopSession : IDisposable
     /// </summary>
     public void ShiftTimeBase(long deltaFrames)
     {
-        (_audio ?? throw new InvalidOperationException("会话还没建立")).ShiftTimeBase(deltaFrames);
+        (_audio ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"))).ShiftTimeBase(deltaFrames);
         _sync?.SendImmediate();
     }
 
@@ -591,8 +591,8 @@ public sealed class RaopSession : IDisposable
     public void SetVolume(int percent)
     {
         if (percent is < 0 or > 100)
-            throw new ArgumentOutOfRangeException(nameof(percent), percent, "音量百分比必须在 0..100");
-        (_rtsp ?? throw new InvalidOperationException("会话还没建立")).SetVolume(PercentToDbfs(percent));
+            throw new ArgumentOutOfRangeException(nameof(percent), percent, Msg.T("音量百分比必须在 0..100", "The volume percentage must be 0..100"));
+        (_rtsp ?? throw new InvalidOperationException(Msg.T("会话还没建立", "The session is not established"))).SetVolume(PercentToDbfs(percent));
     }
 
     /// <summary>百分比 → dBFS。<c>dbfs = -30 + percent * 0.30</c>，0 特判为 −144.0。</summary>
@@ -622,7 +622,7 @@ public sealed class RaopSession : IDisposable
     /// </summary>
     public void SimulateConnectionLoss()
     {
-        _log?.Invoke("【诊断】强制掐断 RTSP 传输，模拟网络掉线");
+        _log?.Invoke(Msg.T("【诊断】强制掐断 RTSP 传输，模拟网络掉线", "[Diagnostics] Cutting the RTSP transport to simulate a network loss"));
         try { _tcp?.Client?.Close(0); } catch { /* 就是要让它坏掉 */ }
         try { _tcpStream?.Close(); } catch { /* 同上 */ }
     }
@@ -642,19 +642,19 @@ public sealed class RaopSession : IDisposable
             if (_options.RestoreVolumeOnClose && InitialVolumeDbfs is { } original && _rtsp is not null)
             {
                 try { _rtsp.SetVolume(original); }
-                catch (Exception ex) { _log?.Invoke($"恢复设备音量失败（忽略）：{ex.Message}"); }
+                catch (Exception ex) { _log?.Invoke(Msg.T($"恢复设备音量失败（忽略）：{ex.Message}", $"Restoring the device volume failed (ignored): {ex.Message}")); }
             }
 
             try { _rtsp?.Teardown(); }
-            catch (Exception ex) { _log?.Invoke($"TEARDOWN 失败（忽略）：{ex.Message}"); }
+            catch (Exception ex) { _log?.Invoke(Msg.T($"TEARDOWN 失败（忽略）：{ex.Message}", $"TEARDOWN failed (ignored): {ex.Message}")); }
 
             SafeDispose(_sync, "sync");
-            SafeDispose(_events, "事件通道");
-            SafeDispose(_audio, "音频发送器");
-            SafeDispose(_timing, "timing 服务");
-            SafeDispose(_controlSession, "HAP 会话");
-            SafeDispose(_tcpStream, "RTSP 流");
-            SafeDispose(_tcp, "RTSP 连接");
+            SafeDispose(_events, Msg.T("事件通道", "the event channel"));
+            SafeDispose(_audio, Msg.T("音频发送器", "the audio sender"));
+            SafeDispose(_timing, Msg.T("timing 服务", "the timing service"));
+            SafeDispose(_controlSession, Msg.T("HAP 会话", "the HAP session"));
+            SafeDispose(_tcpStream, Msg.T("RTSP 流", "the RTSP stream"));
+            SafeDispose(_tcp, Msg.T("RTSP 连接", "the RTSP connection"));
             SafeDispose(_dataSocket, "data socket");
             SafeDispose(_controlSocket, "control socket");
             _feedbackCts?.Dispose();
@@ -685,7 +685,7 @@ public sealed class RaopSession : IDisposable
     private void SafeDispose(IDisposable? disposable, string what)
     {
         try { disposable?.Dispose(); }
-        catch (Exception ex) { _log?.Invoke($"关闭{what}时出错（忽略）：{ex.Message}"); }
+        catch (Exception ex) { _log?.Invoke(Msg.T($"关闭{what}时出错（忽略）：{ex.Message}", $"Closing {what} failed (ignored): {ex.Message}")); }
     }
 
     private void SetState(RaopSessionState state, string? message = null)
@@ -731,7 +731,7 @@ public sealed class RaopSession : IDisposable
     internal Dictionary<string, object?> BuildSetup2Body(byte[] shk, int localControlPort, uint streamConnectionId)
     {
         if (shk.Length != HapCrypto.KeySize)
-            throw new ArgumentException($"shk 必须 {HapCrypto.KeySize} 字节，收到 {shk.Length}", nameof(shk));
+            throw new ArgumentException(Msg.T($"shk 必须 {HapCrypto.KeySize} 字节，收到 {shk.Length}", $"shk must be {HapCrypto.KeySize} bytes, got {shk.Length}"), nameof(shk));
 
         var stream = new Dictionary<string, object?>
         {

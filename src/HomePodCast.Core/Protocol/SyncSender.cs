@@ -102,7 +102,7 @@ public sealed class SyncSender : IDisposable
         }
         catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
         {
-            if (!_cts.IsCancellationRequested) _log?.Invoke($"sync 发送失败：{ex.Message}");
+            if (!_cts.IsCancellationRequested) _log?.Invoke(Msg.T($"sync 发送失败：{ex.Message}", $"Sending sync failed: {ex.Message}"));
             return false;
         }
     }

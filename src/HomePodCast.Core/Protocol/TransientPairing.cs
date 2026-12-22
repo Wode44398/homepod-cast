@@ -96,7 +96,7 @@ public sealed class TransientPairing
         HttpMessage started = Post(PairPinStartPath, null);
         if (!started.IsSuccess)
             throw new PairingException(
-                $"{PairPinStartPath} 返回 {started.StatusCode} {started.ReasonPhrase}", started.StatusCode);
+                Msg.T($"{PairPinStartPath} 返回 {started.StatusCode} {started.ReasonPhrase}", $"{PairPinStartPath} returned {started.StatusCode} {started.ReasonPhrase}"), started.StatusCode);
 
         // ── 步骤 2：M1 —— Method=0x00, SeqNo=0x01, Flags=0x10
         byte[] m1 = Tlv8.Encode(
@@ -108,7 +108,7 @@ public sealed class TransientPairing
         Dictionary<byte, byte[]> m2 = ParseTlvResponse(m2Response, "M2");
 
         byte[] salt = m2.Require(TlvType.Salt, "SRP salt");
-        byte[] serverPublic = m2.Require(TlvType.PublicKey, "SRP 服务器公钥 B");
+        byte[] serverPublic = m2.Require(TlvType.PublicKey, Msg.T("SRP 服务器公钥 B", "the SRP server public key B"));
 
         // ── 步骤 3：算 M1 证明
         Srp6a srp = _srpFactory(_pin);
@@ -132,14 +132,14 @@ public sealed class TransientPairing
             ServerProofVerified = srp.VerifyServerProof(serverProof);
             if (ServerProofVerified == false)
                 _log?.Invoke(
-                    "警告：服务器证明 M2 校验不通过（pyatv 从不校验，故不中断）。"
-                    + $"期望 {srp.ExpectedServerProof.ToHex()[..16]}…，收到 {serverProof.ToHex()[..Math.Min(16, serverProof.Length * 2)]}…"
-                    + " —— 若后续 RTSP 响应解不开，第一个怀疑对象就是 SRP 的 padding 口径");
+                    Msg.T("警告：服务器证明 M2 校验不通过（pyatv 从不校验，故不中断）。", "Warning: the server proof M2 does not match (pyatv never checks it, so pairing continues). ")
+                    + Msg.T($"期望 {srp.ExpectedServerProof.ToHex()[..16]}…，收到 {serverProof.ToHex()[..Math.Min(16, serverProof.Length * 2)]}…", $"Expected {srp.ExpectedServerProof.ToHex()[..16]}…, got {serverProof.ToHex()[..Math.Min(16, serverProof.Length * 2)]}…")
+                    + Msg.T(" —— 若后续 RTSP 响应解不开，第一个怀疑对象就是 SRP 的 padding 口径", "; if later RTSP responses cannot be decrypted, check the SRP padding first"));
         }
         else
         {
             ServerProofVerified = null;
-            _log?.Invoke("M4 里没有服务器证明（pyatv 也不读），跳过校验");
+            _log?.Invoke(Msg.T("M4 里没有服务器证明（pyatv 也不读），跳过校验", "M4 carries no server proof (pyatv does not read it either), check skipped"));
         }
 
         byte[] ikm = srp.SessionKeyForHkdf;
@@ -164,7 +164,7 @@ public sealed class TransientPairing
 
         HttpMessage response = HttpSerializer.Read(_transport.ReadExactly);
         if (response.IsRequest)
-            throw new PairingException($"配对期间收到了一条请求而不是响应：{response.Method} {response.Uri}");
+            throw new PairingException(Msg.T($"配对期间收到了一条请求而不是响应：{response.Method} {response.Uri}", $"Received a request instead of a response while pairing: {response.Method} {response.Uri}"));
         return response;
     }
 
@@ -172,13 +172,13 @@ public sealed class TransientPairing
     {
         if (!response.IsSuccess)
             throw new PairingException(
-                $"{step} 返回 {response.StatusCode} {response.ReasonPhrase}", response.StatusCode);
+                Msg.T($"{step} 返回 {response.StatusCode} {response.ReasonPhrase}", $"{step} returned {response.StatusCode} {response.ReasonPhrase}"), response.StatusCode);
 
         Dictionary<byte, byte[]> tlv = Tlv8.Decode(response.Body);
 
         TlvError? error = tlv.GetError();
         if (error is not null)
-            throw new PairingException($"{step} 返回配对错误：{Describe(error.Value, tlv)}", 200, error);
+            throw new PairingException(Msg.T($"{step} 返回配对错误：{Describe(error.Value, tlv)}", $"{step} returned a pairing error: {Describe(error.Value, tlv)}"), 200, error);
 
         return tlv;
     }
@@ -188,14 +188,14 @@ public sealed class TransientPairing
     {
         string text = error switch
         {
-            TlvError.Unknown => "0x01 未知错误",
-            TlvError.Authentication => "0x02 认证失败（PIN 不对，或 SRP 证明算错 —— 先查 padding 口径与 IKM）",
-            TlvError.Backoff => "0x03 要求退避（短时间内试得太频繁，等一会儿再连）",
-            TlvError.MaxPeers => "0x04 配对方数量已达上限",
-            TlvError.MaxTries => "0x05 尝试次数已达上限",
-            TlvError.Unavailable => "0x06 设备当前不可配对（多半是被别的发送端占着）",
-            TlvError.Busy => "0x07 设备忙，稍后重试",
-            _ => $"0x{(byte)error:X2} 未定义的错误码",
+            TlvError.Unknown => Msg.T("0x01 未知错误", "0x01 unknown error"),
+            TlvError.Authentication => Msg.T("0x02 认证失败（PIN 不对，或 SRP 证明算错 —— 先查 padding 口径与 IKM）", "0x02 pairing rejected (wrong PIN or SRP proof; check the padding and IKM first)"),
+            TlvError.Backoff => Msg.T("0x03 要求退避（短时间内试得太频繁，等一会儿再连）", "0x03 too many attempts in a short time, wait a moment before reconnecting"),
+            TlvError.MaxPeers => Msg.T("0x04 配对方数量已达上限", "0x04 the maximum number of paired devices was reached"),
+            TlvError.MaxTries => Msg.T("0x05 尝试次数已达上限", "0x05 the maximum number of attempts was reached"),
+            TlvError.Unavailable => Msg.T("0x06 设备当前不可配对（多半是被别的发送端占着）", "0x06 the device cannot be paired now (probably in use by another sender)"),
+            TlvError.Busy => Msg.T("0x07 设备忙，稍后重试", "0x07 the device is occupied, try again later"),
+            _ => Msg.T($"0x{(byte)error:X2} 未定义的错误码", $"0x{(byte)error:X2} undefined error code"),
         };
 
         if (error == TlvError.Backoff && tlv is not null &&
@@ -204,7 +204,7 @@ public sealed class TransientPairing
             // BackOff 是小端整数，单位秒
             ulong seconds = 0;
             for (int i = backoff.Length - 1; i >= 0; i--) seconds = (seconds << 8) | backoff[i];
-            text += $"，设备建议等待 {seconds} 秒";
+            text += Msg.T($"，设备建议等待 {seconds} 秒", $", the device suggests waiting {seconds} s");
         }
 
         return text;

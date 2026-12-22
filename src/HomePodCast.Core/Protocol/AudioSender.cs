@@ -113,8 +113,8 @@ public sealed class AudioSender : IDisposable
     {
         if (shk.Length != HapCrypto.KeySize)
             throw new ArgumentException(
-                $"shk 必须恰好 {HapCrypto.KeySize} 字节 —— 送 64 字节会让 HomePod 接受 SETUP 但解不开音频"
-                + $"（经典的\"连上了没声音\"，§E3）。收到 {shk.Length}", nameof(shk));
+                Msg.T($"shk 必须恰好 {HapCrypto.KeySize} 字节 —— 送 64 字节会让 HomePod 接受 SETUP 但解不开音频", $"shk must be exactly {HapCrypto.KeySize} bytes; with 64 bytes the HomePod accepts SETUP but cannot decrypt the audio")
+                + Msg.T($"（经典的\"连上了没声音\"，§E3）。收到 {shk.Length}", $" (connected but silent, §E3). Got {shk.Length}"), nameof(shk));
 
         _dataSocket = dataSocket;
         _controlSocket = controlSocket;
@@ -158,7 +158,7 @@ public sealed class AudioSender : IDisposable
         {
             if (_packetsSent != 0)
                 throw new InvalidOperationException(
-                    $"时间轴锚点只能在发第一个音频包之前重设，现在已经发了 {_packetsSent} 包");
+                    Msg.T($"时间轴锚点只能在发第一个音频包之前重设，现在已经发了 {_packetsSent} 包", $"The timeline anchor can only be reset before the first audio packet; {_packetsSent} packets have been sent"));
             StartTs = startTs;
             _headTs = startTs;
         }
@@ -248,7 +248,7 @@ public sealed class AudioSender : IDisposable
         // 一秒 125 包，全打日志会把事件环刷爆；5 秒记一条
         if (now - last < 5000) return;
         Interlocked.Exchange(ref _lastSendErrorLogTicks, now);
-        _log?.Invoke($"音频包发送失败（累计 {count} 次）：{message}");
+        _log?.Invoke(Msg.T($"音频包发送失败（累计 {count} 次）：{message}", $"Sending an audio packet failed ({count} in total): {message}"));
     }
 
     /// <summary>欠载时补一包静音，保持时间轴连续（不补的话接收端会当成断流）。</summary>
@@ -334,7 +334,7 @@ public sealed class AudioSender : IDisposable
             }
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
             {
-                if (_running) _log?.Invoke($"control 监听结束：{ex.Message}");
+                if (_running) _log?.Invoke(Msg.T($"control 监听结束：{ex.Message}", $"Control listener ended: {ex.Message}"));
                 return;
             }
         }

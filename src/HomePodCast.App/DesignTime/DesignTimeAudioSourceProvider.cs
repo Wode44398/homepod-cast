@@ -19,14 +19,14 @@ public sealed class DesignTimeAudioSourceProvider : IAudioSourceProvider
 
     public IReadOnlyList<AudioEndpointInfo> Endpoints { get; } =
     [
-        new("{0.0.0.00000000}.{default}", "扬声器 (Realtek(R) Audio)", IsDefault: true, IsCapture: false),
+        new("{0.0.0.00000000}.{default}", Msg.T("扬声器 (Realtek(R) Audio)", "Speakers (Realtek(R) Audio)"), IsDefault: true, IsCapture: false),
         new("{0.0.0.00000000}.{hdmi}", "LG TV (NVIDIA High Definition Audio)", IsDefault: false, IsCapture: false),
-        new("{0.0.1.00000000}.{stereomix}", "立体声混音 (Realtek(R) Audio)", IsDefault: false, IsCapture: true),
+        new("{0.0.1.00000000}.{stereomix}", Msg.T("立体声混音 (Realtek(R) Audio)", "Stereo Mix (Realtek(R) Audio)"), IsDefault: false, IsCapture: true),
     ];
 
     public IReadOnlyList<AudioSessionInfo> Sessions { get; } =
     [
-        new(9142, "msedge", "Bilibili — 4K HDR 演示", null),
+        new(9142, "msedge", Msg.T("Bilibili — 4K HDR 演示", "YouTube — 4K HDR demo"), null),
         new(7331, "Spotify", "Spotify Premium", null),
         new(4410, "foobar2000", "foobar2000 v2.1", null),
     ];

@@ -172,7 +172,7 @@ public sealed class CaptureStatistics
     }
 
     public override string ToString() =>
-        $"总帧 {TotalFrames}（真实 {CapturedFrames} / 补零 {InjectedSilenceFrames}）" +
-        $" 包 {Packets} 补零块 {SilenceBlocks} 断流 {Discontinuities}" +
-        $" 时间戳错 {TimestampErrors} 事件超时 {EventTimeouts} 重建 {Rebuilds}";
+        Msg.T($"总帧 {TotalFrames}（真实 {CapturedFrames} / 补零 {InjectedSilenceFrames}）", $"frames {TotalFrames} (captured {CapturedFrames} / zero-filled {InjectedSilenceFrames})") +
+        Msg.T($" 包 {Packets} 补零块 {SilenceBlocks} 断流 {Discontinuities}", $" packets {Packets} silent blocks {SilenceBlocks} gaps {Discontinuities}") +
+        Msg.T($" 时间戳错 {TimestampErrors} 事件超时 {EventTimeouts} 重建 {Rebuilds}", $" timestamp errors {TimestampErrors} event timeouts {EventTimeouts} rebuilds {Rebuilds}");
 }

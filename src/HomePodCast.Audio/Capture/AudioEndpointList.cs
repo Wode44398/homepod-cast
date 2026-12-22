@@ -34,7 +34,7 @@ public sealed record AudioEndpointInfo
     public AudioCaptureFormat? MixFormat { get; init; }
 
     public override string ToString() =>
-        $"{FriendlyName}{(IsDefaultConsole ? " [默认]" : "")} — {MixFormat?.ToString() ?? "格式未知"}";
+        Msg.T($"{FriendlyName}{(IsDefaultConsole ? " [默认]" : "")} — {MixFormat?.ToString() ?? "格式未知"}", $"{FriendlyName}{(IsDefaultConsole ? " [default]" : "")} — {MixFormat?.ToString() ?? "unknown format"}");
 }
 
 /// <summary>

@@ -57,6 +57,7 @@ public static class Loc
 
         bool zh = culture.StartsWith("zh", StringComparison.OrdinalIgnoreCase);
         CurrentCulture = zh ? "zh-CN" : "en-US";
+        Msg.English = !zh;      // 代码里拼的句子（报错、事件、诊断报告）跟着走
 
         var dict = new ResourceDictionary { Source = new Uri(zh ? ChineseUri : EnglishUri, UriKind.Relative) };
         _current = dict;

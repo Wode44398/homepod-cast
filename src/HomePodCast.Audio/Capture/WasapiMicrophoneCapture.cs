@@ -48,7 +48,7 @@ public sealed class WasapiMicrophoneCapture : WasapiCaptureBase
             {
                 ComUtil.ThrowIfFailed(enumerator.GetDevice(_deviceId, out device), $"GetDevice({_deviceId})");
             }
-            if (device is null) throw new WasapiException("拿到的采集设备是 null", HResult.E_FAIL);
+            if (device is null) throw new WasapiException(Msg.T("拿到的采集设备是 null", "The capture device is null"), HResult.E_FAIL);
 
             // 所有权立刻转给 cleanup：先转移再做后续操作，否则中途抛异常会被 catch 和 cleanup
             // 各放一次，双重 Release 会把别人的引用计数打穿。

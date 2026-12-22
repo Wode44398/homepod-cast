@@ -69,21 +69,21 @@ public sealed record AirplayDevice
         get
         {
             if (Txt.HomeMembersOnly)
-                return "该设备设为「仅限家庭成员」（TXT acl=1），只接受同一 Apple 账号家庭内的发送端，"
-                     + "第三方 App 无论如何都连不上。请到「家庭」App → 音箱设置 → 允许扬声器和电视访问，"
-                     + "改成「同一网络上的任何人」。";
+                return Msg.T("该设备设为「仅限家庭成员」（TXT acl=1），只接受同一 Apple 账号家庭内的发送端，", "This device is limited to home members (TXT acl=1) and only accepts senders from the same Apple home. ")
+                     + Msg.T("第三方 App 无论如何都连不上。请到「家庭」App → 音箱设置 → 允许扬声器和电视访问，", "Third-party apps cannot connect. In the Home app, open the speaker settings, choose Allow Speaker & TV Access ")
+                     + Msg.T("改成「同一网络上的任何人」。", "and select \"Anyone on the Same Network\".");
 
             if (!Txt.SupportsAirPlay2)
-                return $"该设备只支持 AirPlay 1（TXT ft={FormatFeatures()} 的 bit 38 与 bit 48 都没置位），"
-                     + "本发送端只实现了 AirPlay 2 的瞬态配对与加密通道。";
+                return Msg.T($"该设备只支持 AirPlay 1（TXT ft={FormatFeatures()} 的 bit 38 与 bit 48 都没置位），", $"This device only supports AirPlay 1 (TXT ft={FormatFeatures()}, bits 38 and 48 are not set). ")
+                     + Msg.T("本发送端只实现了 AirPlay 2 的瞬态配对与加密通道。", "This sender only implements the transient pairing and encrypted channel of AirPlay 2.");
 
             if (!Txt.SupportsTransientPairing)
-                return $"该设备不支持瞬态配对（TXT ft={FormatFeatures()} 的 bit 43 与 bit 48 都没置位），"
-                     + "需要 X25519/Ed25519 持久配对流程，本发送端未实现。";
+                return Msg.T($"该设备不支持瞬态配对（TXT ft={FormatFeatures()} 的 bit 43 与 bit 48 都没置位），", $"This device does not support transient pairing (TXT ft={FormatFeatures()}, bits 43 and 48 are not set). ")
+                     + Msg.T("需要 X25519/Ed25519 持久配对流程，本发送端未实现。", "It needs X25519/Ed25519 persistent pairing, which this sender does not implement.");
 
             if (Txt.RequiresPassword)
-                return $"该设备设了访问密码（TXT sf=0x{Txt.StatusFlags:X} 的 0x80 位置位），"
-                     + "本发送端尚未实现密码/PIN 配对。";
+                return Msg.T($"该设备设了访问密码（TXT sf=0x{Txt.StatusFlags:X} 的 0x80 位置位），", $"This device has a password (TXT sf=0x{Txt.StatusFlags:X}, bit 0x80 is set). ")
+                     + Msg.T("本发送端尚未实现密码/PIN 配对。", "This sender does not support password or PIN pairing yet.");
 
             return null;
         }
@@ -137,5 +137,5 @@ public sealed record AirplayDevice
         string.Join(':', Enumerable.Range(0, 6).Select(i => hex12.Substring(i * 2, 2).ToUpperInvariant()));
 
     public override string ToString() =>
-        $"{DisplayName} ({Address}:{Port}, {Txt.ModelDisplayName}{(CanConnect ? string.Empty : ", 不可连")})";
+        Msg.T($"{DisplayName} ({Address}:{Port}, {Txt.ModelDisplayName}{(CanConnect ? string.Empty : ", 不可连")})", $"{DisplayName} ({Address}:{Port}, {Txt.ModelDisplayName}{(CanConnect ? string.Empty : ", cannot connect")})");
 }

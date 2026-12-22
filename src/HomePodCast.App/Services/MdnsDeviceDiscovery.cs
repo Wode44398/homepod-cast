@@ -183,7 +183,7 @@ public sealed class MdnsDeviceDiscovery : IDeviceDiscovery, IAsyncDisposable, ID
         {
             // 停不干净也不能把退出流程炸掉，但必须留痕：socket 没释放的表现是
             // 下次启动绑 5353 失败 → 一台设备都扫不到，而那时已经看不出是这里的锅。
-            _log?.Invoke($"停止 mDNS 浏览失败：{ex.Message}");
+            _log?.Invoke(Msg.T($"停止 mDNS 浏览失败：{ex.Message}", $"Stopping mDNS browsing failed: {ex.Message}"));
         }
 
         // 停了就不再有设备的实时信息，列表要清空；留着旧列表用户会点进一台早就拔电的音箱。

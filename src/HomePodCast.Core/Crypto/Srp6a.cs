@@ -110,7 +110,7 @@ public sealed class Srp6a
 
     /// <summary>K：SRP 会话密钥（SHA-512 摘要，64 字节）。<see cref="ProcessChallenge"/> 之后可用。</summary>
     public byte[] SessionKey => _sessionKey
-        ?? throw new InvalidOperationException("还没处理服务器挑战，会话密钥不存在");
+        ?? throw new InvalidOperationException(Msg.T("还没处理服务器挑战，会话密钥不存在", "The server challenge has not been processed; no session key"));
 
     /// <summary>
     /// 送进 HKDF 的 IKM = **K 的 64 字节原始摘要**（就是 <see cref="SessionKey"/> 本身）。
@@ -130,14 +130,14 @@ public sealed class Srp6a
 
     /// <summary>M1：客户端证明，随 A 一起在 M3 里发出。</summary>
     public byte[] ClientProof => _clientProof
-        ?? throw new InvalidOperationException("还没处理服务器挑战，客户端证明不存在");
+        ?? throw new InvalidOperationException(Msg.T("还没处理服务器挑战，客户端证明不存在", "The server challenge has not been processed; no client proof"));
 
     /// <summary>
     /// 服务器应当回的证明 H(A ‖ M1 ‖ K)。pyatv 不校验 M4，但我们校验 ——
     /// 校验通过才说明双方真的算出了同一把 K，能把"配上了但后面全是乱码"提前暴露出来。
     /// </summary>
     public byte[] ExpectedServerProof => _expectedServerProof
-        ?? throw new InvalidOperationException("还没处理服务器挑战");
+        ?? throw new InvalidOperationException(Msg.T("还没处理服务器挑战", "The server challenge has not been processed"));
 
     /// <summary>
     /// 处理 M2（salt + 服务器公钥 B），算出 K、M1、期望的服务器证明。返回 M1。
@@ -146,7 +146,7 @@ public sealed class Srp6a
     {
         BigInteger b = serverPublicKey.ToUnsignedBigInteger();
         if ((b % N).IsZero)
-            throw new Srp6aException("服务器公钥非法：B % N 为 0");
+            throw new Srp6aException(Msg.T("服务器公钥非法：B % N 为 0", "Invalid server public key: B % N is 0"));
 
         // x = H(salt ‖ H(I ":" P))；salt 用收到的原始字节，不补零也不去零【真机已验】
         byte[] innerHash = Hash(Encoding.UTF8.GetBytes($"{Username}:{_password}"));

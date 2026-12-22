@@ -29,7 +29,7 @@ public sealed class PlainTransport(Stream input, Stream output) : IByteTransport
         {
             int read = input.Read(buffer, offset, count - offset);
             if (read <= 0)
-                throw new EndOfStreamException($"连接在读到 {offset}/{count} 字节时断开");
+                throw new EndOfStreamException(Msg.T($"连接在读到 {offset}/{count} 字节时断开", $"The connection closed after {offset}/{count} bytes"));
             offset += read;
         }
         return buffer;

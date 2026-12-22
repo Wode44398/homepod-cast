@@ -12,10 +12,10 @@
     <RootNamespace>HomePodCast.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>HomePod Cast</Product>
     <Company>Wode44398</Company>
-    <Description>把 Windows 上的声音实时推流到 Apple HomePod（AirPlay 2）</Description>
+    <Description>Stream the sound of a Windows PC to an Apple HomePod over AirPlay 2</Description>
     <Copyright>© 2026</Copyright>
   </PropertyGroup>
 

@@ -186,12 +186,12 @@ public sealed class WebShellWindow : Window, IShellWindow
     public static bool IsAvailable(out string? reason)
     {
         reason = null;
-        if (!WebPage.Exists) { reason = "界面页面没有打进程序"; return false; }
+        if (!WebPage.Exists) { reason = Msg.T("界面页面没有打进程序", "the UI page is missing from the program"); return false; }
         try
         {
             string? version = CoreWebView2Environment.GetAvailableBrowserVersionString();
             if (!string.IsNullOrEmpty(version)) return true;
-            reason = "没有找到 WebView2 运行时";
+            reason = Msg.T("没有找到 WebView2 运行时", "the WebView2 Runtime was not found");
             return false;
         }
         catch (Exception ex)
@@ -519,13 +519,13 @@ public sealed class WebShellWindow : Window, IShellWindow
                 // 页面那个进程没了：重新加载。它回来会再报 ready，桥把状态整份补发，用户看到的只是闪一下。
                 _pageReady = false;
                 _bridge?.OnPageUnloaded();
-                if (++_reloads > 3) { Fail(new InvalidOperationException("界面进程反复崩溃")); break; }
+                if (++_reloads > 3) { Fail(new InvalidOperationException(Msg.T("界面进程反复崩溃", "the UI process keeps crashing"))); break; }
                 try { _web?.CoreWebView2?.Reload(); }
                 catch (Exception ex) { Fail(ex); }
                 break;
 
             case CoreWebView2ProcessFailedKind.BrowserProcessExited:
-                Fail(new InvalidOperationException("WebView2 浏览器进程退出了"));
+                Fail(new InvalidOperationException(Msg.T("WebView2 浏览器进程退出了", "the WebView2 browser process exited")));
                 break;
 
             // 其余（GPU、工具进程）Chromium 自己会重启

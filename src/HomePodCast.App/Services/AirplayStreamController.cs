@@ -337,7 +337,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             }
             if (_sessionBufferFrames == frames) return;
 
-            _log?.Invoke($"切换延迟档：缓冲提前量 {FramesToMs(_sessionBufferFrames):F0} → {FramesToMs(frames):F0} ms，重建会话");
+            _log?.Invoke(Msg.T($"切换延迟档：缓冲提前量 {FramesToMs(_sessionBufferFrames):F0} → {FramesToMs(frames):F0} ms，重建会话", $"Changing latency preset: buffer lead {FramesToMs(_sessionBufferFrames):F0} → {FramesToMs(frames):F0} ms, rebuilding the session"));
             await TeardownAsync().ConfigureAwait(false);
             await EstablishAsync(device, token).ConfigureAwait(false);
         });
@@ -366,7 +366,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         {
             RaopSession? session = _session;
             if (!_streaming || session is null) return;
-            _log?.Invoke($"重建采集链：{reason}");
+            _log?.Invoke(Msg.T($"重建采集链：{reason}", $"Rebuilding the capture chain: {reason}"));
             try
             {
                 await Task.Run(() =>
@@ -379,7 +379,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             catch (Exception ex)
             {
                 // 新音源起不来（比如选了还不支持的本地文件）。会话已经在推了、时间轴不能停着等，拆掉。
-                _log?.Invoke($"换音源失败：{ex.Message}");
+                _log?.Invoke(Msg.T($"换音源失败：{ex.Message}", $"Changing the source failed: {ex.Message}"));
                 await TeardownAsync().ConfigureAwait(false);
                 Publish(SessionState.Failed, null, Loc.F("S.Error.CaptureFailedFmt", ex.Message));
             }
@@ -431,7 +431,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
                 _sessionStartTick = Environment.TickCount64;
                 _everConnected = true;
                 AdoptDeviceVolume(session);
-                _log?.Invoke($"已连接 {device.Name}（档位标识 {bufferFrames} 帧）");
+                _log?.Invoke(Msg.T($"已连接 {device.Name}（档位标识 {bufferFrames} 帧）", $"Connected to {device.Name} (preset {bufferFrames} frames)"));
 
                 if (_wantStreaming) await StartStreamingOnAsync(session).ConfigureAwait(false);
                 else Publish(SessionState.Connected, null, null);
@@ -439,7 +439,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             }
 
             DisposeSession(session);
-            _log?.Invoke($"连接失败：{failure.Message}");
+            _log?.Invoke(Msg.T($"连接失败：{failure.Message}", $"Connection failed: {failure.Message}"));
 
             bool fastLeft = attempt < _settings.ReconnectAttempts;
             bool mayRetry = !_userStopped && !token.IsCancellationRequested && _settings.AutoReconnect
@@ -490,7 +490,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             _establishInterrupted = false;
             return Task.CompletedTask;
         }
-        _log?.Invoke("上一次建立会话被新的操作打断，接着建");
+        _log?.Invoke(Msg.T("上一次建立会话被新的操作打断，接着建", "The previous connection attempt was interrupted by a new action, continuing"));
         return EstablishAsync(device, token, recovering: true);
     }
 
@@ -537,7 +537,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         catch (Exception ex)
         {
             // 采集器造不出来（没选音源、选的是本地文件……）。会话留着没有意义：它已经锚定过了。
-            _log?.Invoke($"开始推流失败：{ex.Message}");
+            _log?.Invoke(Msg.T($"开始推流失败：{ex.Message}", $"Streaming failed to start: {ex.Message}"));
             await TeardownAsync().ConfigureAwait(false);
             Publish(SessionState.Failed, null, Loc.F("S.Error.CaptureFailedFmt", ex.Message));
         }
@@ -557,7 +557,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             return Loc.T("S.Error.PasswordRequired");
         if (message.Contains("Busy", StringComparison.OrdinalIgnoreCase))
             return Loc.T("S.Error.Preempted");
-        return Loc.F("S.Error.ConnectFailedFmt", message);
+        return Loc.F("S.Error.ConnectFailedFmt", message.TrimEnd('.', '。', ' '));    // 系统的报错自带句号，模板里还有一个
     }
 
     private void OnSessionStateChanged(object? sender, RaopStateChangedEventArgs e)
@@ -565,7 +565,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         // 会话自己掉了（网络断、被别的设备接管、接收端 TEARDOWN）。
         if (e.State is not (RaopSessionState.Error or RaopSessionState.Closed)) return;
         if (!ReferenceEquals(sender, _session)) return;      // 已经被换掉的旧会话
-        ScheduleRecovery(e.Message ?? "会话已关闭");
+        ScheduleRecovery(e.Message ?? Msg.T("会话已关闭", "session closed"));
     }
 
     /// <summary>
@@ -586,14 +586,14 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             if (_snapshot.State is SessionState.Idle or SessionState.Failed) return;
 
             _reconnects++;
-            _log?.Invoke($"链路中断（{reason}），第 {_reconnects} 次恢复");
+            _log?.Invoke(Msg.T($"链路中断（{reason}），第 {_reconnects} 次恢复", $"Link lost ({reason}), recovery attempt {_reconnects}"));
             // 先把状态改掉再拆：拆会话要一点时间，这段时间界面不能还亮着「推流中」。
             Publish(SessionState.Reconnecting,
                     Loc.F("S.State.ReconnectingFmt", 1, Math.Max(1, _settings.ReconnectAttempts)), null,
                     1, Math.Max(1, _settings.ReconnectAttempts));
             await TeardownAsync().ConfigureAwait(false);
             await EstablishAsync(device, token, recovering: true).ConfigureAwait(false);
-            if (_streaming) _log?.Invoke("恢复后已自动接着推流");
+            if (_streaming) _log?.Invoke(Msg.T("恢复后已自动接着推流", "Recovered, streaming resumed"));
         });
     }
 
@@ -668,7 +668,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         _streaming = true;
         capture.Start();
 
-        _log?.Invoke($"开始推流：{capture.BackendName} {capture.Format}，生效提前量 {FramesToMs(_lastTarget):F0} ms");
+        _log?.Invoke(Msg.T($"开始推流：{capture.BackendName} {capture.Format}，生效提前量 {FramesToMs(_lastTarget):F0} ms", $"Streaming started: {capture.BackendName} {capture.Format}, effective lead {FramesToMs(_lastTarget):F0} ms"));
     }
 
     private void StopCapture()
@@ -809,9 +809,9 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             _lastDriftTimestamp = now;
             _driftReference = measured + corrected * (double)AudioPipeline.FramesPerPacket;
             pipeline.Drift.Prime(pipeline.Drift.TargetFrames);
-            _log?.Invoke($"起流对齐：实测提前量 {FramesToMs(measured):F0} ms，"
-                         + $"目标 {FramesToMs(target):F0} ms，"
-                         + (corrected == 0 ? "不用调" : corrected > 0 ? $"补 {corrected} 包静音" : $"丢 {-corrected} 包"));
+            _log?.Invoke(Msg.T($"起流对齐：实测提前量 {FramesToMs(measured):F0} ms，", $"Start alignment: measured lead {FramesToMs(measured):F0} ms, ")
+                         + Msg.T($"目标 {FramesToMs(target):F0} ms，", $"target {FramesToMs(target):F0} ms, ")
+                         + (corrected == 0 ? Msg.T("不用调", "no change needed") : corrected > 0 ? Msg.T($"补 {corrected} 包静音", $"added {corrected} silent packets") : Msg.T($"丢 {-corrected} 包", $"dropped {-corrected} packets")));
             Volatile.Write(ref _leadPublished, _leadEma);
             return;
         }
@@ -849,8 +849,8 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             _lastDriftTimestamp = now;
             if (refine != 0)
             {
-                _log?.Invoke($"起流复核：提前量稳在 {FramesToMs(target + error):F0} ms，离目标差 {FramesToMs(error):F0} ms，"
-                             + (refine > 0 ? $"补 {refine} 包静音" : $"丢 {-refine} 包"));
+                _log?.Invoke(Msg.T($"起流复核：提前量稳在 {FramesToMs(target + error):F0} ms，离目标差 {FramesToMs(error):F0} ms，", $"Start check: lead settled at {FramesToMs(target + error):F0} ms, {FramesToMs(error):F0} ms off target, ")
+                             + (refine > 0 ? Msg.T($"补 {refine} 包静音", $"added {refine} silent packets") : Msg.T($"丢 {-refine} 包", $"dropped {-refine} packets")));
                 return;
             }
         }
@@ -861,7 +861,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             if (error < -RebuildDeficitFrames)
             {
                 // 落后一秒以上：电脑睡过、或采集线程被卡了很久。补几百个静音包没有意义，重建。
-                ScheduleRecovery($"时间轴落后 {FramesToMs(-error):F0} ms");
+                ScheduleRecovery(Msg.T($"时间轴落后 {FramesToMs(-error):F0} ms", $"timeline {FramesToMs(-error):F0} ms behind"));
                 _lastCorrectionTimestamp = now;
                 return;
             }
@@ -872,8 +872,8 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
                 _driftReference = target + error + corrected * (double)AudioPipeline.FramesPerPacket;
                 pipeline.Drift.Prime(pipeline.Drift.TargetFrames);
                 _lastDriftTimestamp = now;
-                _log?.Invoke($"提前量偏了 {FramesToMs(error):F0} ms，"
-                             + (corrected > 0 ? $"补 {corrected} 包静音" : $"丢 {-corrected} 包") + "拉回目标");
+                _log?.Invoke(Msg.T($"提前量偏了 {FramesToMs(error):F0} ms，", $"Lead off by {FramesToMs(error):F0} ms, ")
+                             + (corrected > 0 ? Msg.T($"补 {corrected} 包静音", $"added {corrected} silent packets") : Msg.T($"丢 {-corrected} 包", $"dropped {-corrected} packets")) + Msg.T("拉回目标", " to return to target"));
             }
             return;
         }
@@ -918,14 +918,14 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         if (now - Interlocked.Read(ref _lastFaultLogTick) > 2000)
         {
             Interlocked.Exchange(ref _lastFaultLogTick, now);
-            _log?.Invoke($"采集出错（会自动重试）：{ex.Message}");
+            _log?.Invoke(Msg.T($"采集出错（会自动重试）：{ex.Message}", $"Capture error (retrying automatically): {ex.Message}"));
         }
 
         // 一帧都没采到就连着出错：这个后端在这台机器上起不来。有兼容后端就换过去。
         if (Interlocked.Read(ref _framesSent) != 0) return;
         if (Interlocked.Increment(ref _captureFaultsWithoutData) < 3 || _useFallbackCapture) return;
         _useFallbackCapture = true;
-        RequestCaptureRestart("当前采集方式起不来，改用兼容方式");
+        RequestCaptureRestart(Msg.T("当前采集方式起不来，改用兼容方式", "the current capture method did not start, using the compatible one"));
     }
 
     /// <summary>采集层重建了一次会话（在采集线程上触发）：空洞有多大不知道，重新对齐一次。</summary>
@@ -937,7 +937,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         _leadEmaValid = false;
         _captureStartTimestamp = Stopwatch.GetTimestamp();
         _tuning?.Cancel();
-        _log?.Invoke("采集链已自动重建（音频设备变了）");
+        _log?.Invoke(Msg.T("采集链已自动重建（音频设备变了）", "Capture chain rebuilt automatically (audio device changed)"));
     }
 
     private void RequestCaptureRestart(string reason)
@@ -967,7 +967,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
             && now - Interlocked.Read(ref _captureStartTick) > CaptureSilenceLimitMs)
         {
             Interlocked.Exchange(ref _lastCallbackTick, now);   // 别每秒都触发
-            RequestCaptureRestart($"{CaptureSilenceLimitMs / 1000} 秒没有采集到数据");
+            RequestCaptureRestart(Msg.T($"{CaptureSilenceLimitMs / 1000} 秒没有采集到数据", $"no audio captured for {CaptureSilenceLimitMs / 1000} s"));
             return;
         }
 
@@ -975,7 +975,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         if (now - _sessionStartTick > TimingSilenceLimitMs + 5000
             && session.TimingRequestAgeMs is { } timingAge && timingAge > TimingSilenceLimitMs)
         {
-            ScheduleRecovery($"设备 {TimingSilenceLimitMs / 1000} 秒没有来对表");
+            ScheduleRecovery(Msg.T($"设备 {TimingSilenceLimitMs / 1000} 秒没有来对表", $"no clock sync from the device for {TimingSilenceLimitMs / 1000} s"));
         }
     }
 
@@ -1014,7 +1014,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         if (percent == _volume) return;
         _volume = percent;
         _settings.Volume = percent;
-        _log?.Invoke($"设备音量被改成 {percent}%，界面跟随");
+        _log?.Invoke(Msg.T($"设备音量被改成 {percent}%，界面跟随", $"Device volume changed to {percent}%, UI updated"));
         VolumeChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1029,7 +1029,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         }
         catch (Exception ex)
         {
-            _log?.Invoke($"设置音量失败：{ex.Message}");
+            _log?.Invoke(Msg.T($"设置音量失败：{ex.Message}", $"Setting the volume failed: {ex.Message}"));
         }
     }
 
@@ -1079,7 +1079,7 @@ public sealed class AirplayStreamController : IStreamController, ILatencyCalibra
         catch (Exception ex)
         {
             // 契约：失败不抛给 UI，走快照推 Failed + 话术。
-            _log?.Invoke($"控制操作失败：{ex}");
+            _log?.Invoke(Msg.T($"控制操作失败：{ex}", $"Control action failed: {ex}"));
             Publish(SessionState.Failed, null, Loc.F("S.Error.ConnectFailedFmt", ex.Message));
         }
         finally

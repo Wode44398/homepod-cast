@@ -126,7 +126,7 @@ internal sealed class LatencyTuning
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            _log?.Invoke($"校准中止 ({ex.GetType().Name})");
+            _log?.Invoke(Msg.T($"校准中止 ({ex.GetType().Name})", $"Calibration aborted ({ex.GetType().Name})"));
             lock (_lock) _current = _current with { Phase = "Failed" };
         }
         finally
@@ -164,7 +164,7 @@ internal sealed class LatencyTuning
             int extra = _guard.Update(stressed);
             if (extra == _current.Guard) return;
             _current = _current with { Guard = extra };
-            _log?.Invoke($"根据最近的链路状况，额外缓冲调整至 {extra} ms");
+            _log?.Invoke(Msg.T($"根据最近的链路状况，额外缓冲调整至 {extra} ms", $"Extra buffer adjusted to {extra} ms for the recent link conditions"));
         }
     }
 }

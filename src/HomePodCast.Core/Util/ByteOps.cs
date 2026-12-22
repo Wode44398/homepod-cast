@@ -50,13 +50,13 @@ public static class ByteOps
     public static byte[] ToFixedBigEndian(this BigInteger value, int length)
     {
         if (value.Sign < 0)
-            throw new ArgumentOutOfRangeException(nameof(value), "负数不能编码为无符号定长字节");
+            throw new ArgumentOutOfRangeException(nameof(value), Msg.T("负数不能编码为无符号定长字节", "A negative number cannot be encoded as unsigned fixed-length bytes"));
 
         byte[] raw = value.ToByteArray(isUnsigned: true, isBigEndian: true);
         if (raw.Length == length) return raw;
         if (raw.Length > length)
             throw new ArgumentOutOfRangeException(nameof(length),
-                $"大数需要 {raw.Length} 字节，装不进 {length} 字节");
+                Msg.T($"大数需要 {raw.Length} 字节，装不进 {length} 字节", $"The number needs {raw.Length} bytes and does not fit in {length}"));
 
         byte[] padded = new byte[length];
         raw.CopyTo(padded, length - raw.Length);
@@ -84,7 +84,7 @@ public static class ByteOps
     public static byte[] Xor(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b)
     {
         if (a.Length != b.Length)
-            throw new ArgumentException($"异或两边长度不同：{a.Length} vs {b.Length}");
+            throw new ArgumentException(Msg.T($"异或两边长度不同：{a.Length} vs {b.Length}", $"XOR operands differ in length: {a.Length} vs {b.Length}"));
         byte[] result = new byte[a.Length];
         for (int i = 0; i < a.Length; i++) result[i] = (byte)(a[i] ^ b[i]);
         return result;
@@ -121,7 +121,7 @@ public static class ByteOps
     public static void SwapInt16Endianness(Span<byte> pcm)
     {
         if ((pcm.Length & 1) != 0)
-            throw new ArgumentException("s16 缓冲区长度必须是偶数", nameof(pcm));
+            throw new ArgumentException(Msg.T("s16 缓冲区长度必须是偶数", "An s16 buffer must have an even length"), nameof(pcm));
         for (int i = 0; i + 1 < pcm.Length; i += 2)
             (pcm[i], pcm[i + 1]) = (pcm[i + 1], pcm[i]);
     }

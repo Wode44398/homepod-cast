@@ -27,7 +27,7 @@ public sealed class HapCrypto : IDisposable
     public HapCrypto(ReadOnlySpan<byte> key)
     {
         if (key.Length != KeySize)
-            throw new ArgumentException($"ChaCha20 密钥必须 {KeySize} 字节，收到 {key.Length}", nameof(key));
+            throw new ArgumentException(Msg.T($"ChaCha20 密钥必须 {KeySize} 字节，收到 {key.Length}", $"The ChaCha20 key must be {KeySize} bytes, got {key.Length}"), nameof(key));
         _key = key.ToArray();
         _native = ChaCha20Poly1305.IsSupported ? new ChaCha20Poly1305(_key) : null;
     }
@@ -68,7 +68,7 @@ public sealed class HapCrypto : IDisposable
     {
         if (output.Length != plaintext.Length + TagSize)
             throw new ArgumentException(
-                $"输出缓冲必须是 {plaintext.Length + TagSize} 字节，收到 {output.Length}", nameof(output));
+                Msg.T($"输出缓冲必须是 {plaintext.Length + TagSize} 字节，收到 {output.Length}", $"The output buffer must be {plaintext.Length + TagSize} bytes, got {output.Length}"), nameof(output));
 
         Span<byte> nonce = stackalloc byte[NonceSize];
         nonce.Clear();
@@ -90,7 +90,7 @@ public sealed class HapCrypto : IDisposable
     public byte[] Decrypt(ReadOnlySpan<byte> ciphertextAndTag, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> aad)
     {
         if (ciphertextAndTag.Length < TagSize)
-            throw new CryptographicException($"密文短于 tag 长度（{ciphertextAndTag.Length} < {TagSize}）");
+            throw new CryptographicException(Msg.T($"密文短于 tag 长度（{ciphertextAndTag.Length} < {TagSize}）", $"The ciphertext is shorter than the tag ({ciphertextAndTag.Length} < {TagSize})"));
 
         ReadOnlySpan<byte> ciphertext = ciphertextAndTag[..^TagSize];
         ReadOnlySpan<byte> tag = ciphertextAndTag[^TagSize..];

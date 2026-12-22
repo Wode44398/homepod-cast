@@ -49,7 +49,7 @@ public sealed class TestSignalPlayer : IDisposable
     public static TestSignalPlayer Start(string? endpointId, float[] interleavedStereo, bool loop = false)
     {
         ArgumentNullException.ThrowIfNull(interleavedStereo);
-        if (interleavedStereo.Length < 2) throw new ArgumentException("信号是空的", nameof(interleavedStereo));
+        if (interleavedStereo.Length < 2) throw new ArgumentException(Msg.T("信号是空的", "The signal is empty"), nameof(interleavedStereo));
 
         IMMDeviceEnumerator? enumerator = null;
         IMMDevice? device = null;
@@ -71,7 +71,7 @@ public sealed class TestSignalPlayer : IDisposable
                         "GetDefaultAudioEndpoint");
                 else
                     ComUtil.ThrowIfFailed(enumerator.GetDevice(endpointId, out device), $"GetDevice({endpointId})");
-                if (device is null) throw new WasapiException("拿不到渲染端点", HResult.E_FAIL);
+                if (device is null) throw new WasapiException(Msg.T("拿不到渲染端点", "No render endpoint available"), HResult.E_FAIL);
 
                 client = ComUtil.Activate<IAudioClient>(device, Native.IID_IAudioClient, "Activate(IAudioClient)");
                 AudioCaptureFormat format = AudioCaptureFormat.Float32(44100, 2);
@@ -109,7 +109,7 @@ public sealed class TestSignalPlayer : IDisposable
         worker.Join();
 
         if (failure is not null || player is null)
-            throw new InvalidOperationException($"测试信号放不出来：{failure?.Message ?? "未知原因"}", failure);
+            throw new InvalidOperationException(Msg.T($"测试信号放不出来：{failure?.Message ?? "未知原因"}", $"The test signal could not be played: {failure?.Message ?? "unknown reason"}"), failure);
 
         player._thread.Start();
         return player;

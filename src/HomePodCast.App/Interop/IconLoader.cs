@@ -41,9 +41,9 @@ public static class IconLoader
     /// <summary>从 .ico 字节里挑出最接近请求尺寸的那一帧并造出 HICON。</summary>
     public static IntPtr FromIcoBytes(ReadOnlySpan<byte> ico, int cx, int cy)
     {
-        if (ico.Length < IconDirSize) throw new ArgumentException("不是合法的 .ico", nameof(ico));
+        if (ico.Length < IconDirSize) throw new ArgumentException(Msg.T("不是合法的 .ico", "Not a valid .ico"), nameof(ico));
         int count = BitConverter.ToUInt16(ico[4..6]);
-        if (count == 0) throw new ArgumentException(".ico 里没有任何帧", nameof(ico));
+        if (count == 0) throw new ArgumentException(Msg.T(".ico 里没有任何帧", "The .ico contains no frames"), nameof(ico));
 
         int bestIdx = -1, bestScore = int.MaxValue;
         for (int i = 0; i < count; i++)
@@ -58,12 +58,12 @@ public static class IconLoader
                       : 100000 + (cx - w);
             if (score < bestScore) { bestScore = score; bestIdx = i; }
         }
-        if (bestIdx < 0) throw new ArgumentException(".ico 里没有可用的帧", nameof(ico));
+        if (bestIdx < 0) throw new ArgumentException(Msg.T(".ico 里没有可用的帧", "The .ico contains no usable frame"), nameof(ico));
 
         int be = IconDirSize + bestIdx * IconDirEntrySize;
         uint size = BitConverter.ToUInt32(ico[(be + 8)..(be + 12)]);
         uint off = BitConverter.ToUInt32(ico[(be + 12)..(be + 16)]);
-        if (off + size > (uint)ico.Length) throw new ArgumentException(".ico 被截断", nameof(ico));
+        if (off + size > (uint)ico.Length) throw new ArgumentException(Msg.T(".ico 被截断", "The .ico is truncated"), nameof(ico));
 
         byte[] frame = ico.Slice((int)off, (int)size).ToArray();
         IntPtr hicon = CreateIconFromResourceEx(frame, size, fIcon: true, ICON_VERSION, cx, cy, LR_DEFAULTCOLOR);
@@ -79,7 +79,7 @@ public static class IconLoader
     public static byte[] LoadEmbedded(string resourceName)
     {
         using var s = typeof(IconLoader).Assembly.GetManifestResourceStream(resourceName)
-                      ?? throw new InvalidOperationException($"找不到嵌入资源 '{resourceName}'");
+                      ?? throw new InvalidOperationException(Msg.T($"找不到嵌入资源 '{resourceName}'", $"Embedded resource '{resourceName}' not found"));
         using var ms = new MemoryStream();
         s.CopyTo(ms);
         return ms.ToArray();

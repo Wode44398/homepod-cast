@@ -54,7 +54,7 @@ public sealed record AudioSessionInfo
     public bool IsMakingSound => State == AudioSessionStatus.Active && PeakLevel > 0.0001f;
 
     public override string ToString() =>
-        $"[{ProcessId}] {DisplayName} — {State}{(IsMakingSound ? $" 出声中 peak={PeakLevel:F3}" : "")}";
+        Msg.T($"[{ProcessId}] {DisplayName} — {State}{(IsMakingSound ? $" 出声中 peak={PeakLevel:F3}" : "")}", $"[{ProcessId}] {DisplayName} — {State}{(IsMakingSound ? $" audible peak={PeakLevel:F3}" : "")}");
 }
 
 /// <summary>
@@ -174,7 +174,7 @@ public static class AudioSessionList
             ExecutablePath = exePath,
             DisplayName = displayName
                        ?? processName
-                       ?? (isSystem ? "系统声音" : $"PID {pid}"),
+                       ?? (isSystem ? Msg.T("系统声音", "System Sounds") : $"PID {pid}"),
             IconPath = iconPath,
             State = (AudioSessionStatus)state,
             IsSystemSounds = isSystem,

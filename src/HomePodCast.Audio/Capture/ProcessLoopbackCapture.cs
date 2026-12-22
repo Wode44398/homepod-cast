@@ -99,10 +99,10 @@ public sealed class ProcessLoopbackCapture : WasapiCaptureBase
     {
         if (!IsSupported)
             throw new PlatformNotSupportedException(
-                $"进程级 loopback 需要 Windows build ≥ {Native.ProcessLoopbackMinBuild}（Windows 11 / Server 2022），" +
-                $"本机是 {Environment.OSVersion.Version}。请改用 WasapiLoopbackCapture。");
+                Msg.T($"进程级 loopback 需要 Windows build ≥ {Native.ProcessLoopbackMinBuild}（Windows 11 / Server 2022），", $"Capturing a single app needs Windows build {Native.ProcessLoopbackMinBuild} or later (Windows 11 / Server 2022); ") +
+                Msg.T($"本机是 {Environment.OSVersion.Version}。请改用 WasapiLoopbackCapture。", $"this PC runs {Environment.OSVersion.Version}. Use system audio instead."));
         if (targetProcessId == 0)
-            throw new ArgumentOutOfRangeException(nameof(targetProcessId), "PID 不能为 0（会 E_INVALIDARG）");
+            throw new ArgumentOutOfRangeException(nameof(targetProcessId), Msg.T("PID 不能为 0（会 E_INVALIDARG）", "The PID cannot be 0 (E_INVALIDARG)"));
 
         var ap = new AUDIOCLIENT_ACTIVATION_PARAMS
         {
@@ -143,11 +143,11 @@ public sealed class ProcessLoopbackCapture : WasapiCaptureBase
 
             // 回调在 MTA 线程上来。必须等它 —— GetActivateResult 在完成之前是没有结果的。
             if (!handler.Done.Wait(ActivationTimeoutMs))
-                throw new TimeoutException($"ActivateCompleted 在 {ActivationTimeoutMs} ms 内没有触发");
+                throw new TimeoutException(Msg.T($"ActivateCompleted 在 {ActivationTimeoutMs} ms 内没有触发", $"ActivateCompleted did not fire within {ActivationTimeoutMs} ms"));
 
-            ComUtil.ThrowIfFailed(handler.ResultHr, "进程 loopback 激活");
+            ComUtil.ThrowIfFailed(handler.ResultHr, Msg.T("进程 loopback 激活", "Process loopback activation"));
             if (handler.Interface is not IAudioClient client)
-                throw new WasapiException("激活成功但返回的不是 IAudioClient", HResult.E_NOINTERFACE);
+                throw new WasapiException(Msg.T("激活成功但返回的不是 IAudioClient", "Activation succeeded but did not return an IAudioClient"), HResult.E_NOINTERFACE);
 
             // handler 里那个 RCW 的所有权转给调用方；剩下的在 finally 里放。
             handler.Interface = null;

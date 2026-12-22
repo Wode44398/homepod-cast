@@ -163,7 +163,7 @@ public sealed class WasapiAudioSourceProvider : IAudioSourceProvider, IDisposabl
             _work.Enqueue(() =>
             {
                 IsDeviceWatchRunning = w.WaitUntilReady();
-                if (!IsDeviceWatchRunning) DeviceWatchFault ??= "设备变化监听注册失败或超时";
+                if (!IsDeviceWatchRunning) DeviceWatchFault ??= Msg.T("设备变化监听注册失败或超时", "Registering for audio device changes failed or timed out");
             });
             _signal.Set();
         }
@@ -278,7 +278,7 @@ public sealed class WasapiAudioSourceProvider : IAudioSourceProvider, IDisposabl
         // 会话（PID 0）过滤掉了，这里再挡一道 —— 传 0 给 ProcessLoopbackCapture 会被它悄悄
         // 替换成**我们自己的 PID**，结果是"选了个应用，却一点声音都抓不到"。
         if (processId <= 0)
-            throw new ArgumentOutOfRangeException(nameof(processId), processId, "PID 必须 > 0");
+            throw new ArgumentOutOfRangeException(nameof(processId), processId, Msg.T("PID 必须 > 0", "The PID must be > 0"));
 
         // 进程 loopback 是虚拟设备，GetMixFormat 返回 E_NOTIMPL，没有"原生格式"可问。
         // 借默认渲染端点的混音率：引擎就是按那个率在混音，请求同一个率仍然能避开引擎 SRC。
@@ -322,7 +322,7 @@ public sealed class WasapiAudioSourceProvider : IAudioSourceProvider, IDisposabl
     public WasapiCaptureBase CreateCapture(bool compatibility = false)
     {
         AudioSourceSelection s = _selection
-            ?? throw new InvalidOperationException("还没有选择音源：先 await 一次 SelectXxxAsync");
+            ?? throw new InvalidOperationException(Msg.T("还没有选择音源：先 await 一次 SelectXxxAsync", "No source selected yet: await SelectXxxAsync first"));
 
         var opt = new AudioCaptureOptions
         {

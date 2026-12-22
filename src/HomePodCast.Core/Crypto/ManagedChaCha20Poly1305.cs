@@ -31,7 +31,7 @@ internal static class ManagedChaCha20Poly1305
     {
         Validate(key, nonce, tag);
         if (ciphertext.Length != plaintext.Length)
-            throw new ArgumentException("密文缓冲区长度必须与明文相同", nameof(ciphertext));
+            throw new ArgumentException(Msg.T("密文缓冲区长度必须与明文相同", "The ciphertext buffer must be as long as the plaintext"), nameof(ciphertext));
 
         Span<byte> otk = stackalloc byte[KeySize];
         Poly1305KeyGen(key, nonce, otk);
@@ -47,7 +47,7 @@ internal static class ManagedChaCha20Poly1305
     {
         Validate(key, nonce, tag);
         if (plaintext.Length != ciphertext.Length)
-            throw new ArgumentException("明文缓冲区长度必须与密文相同", nameof(plaintext));
+            throw new ArgumentException(Msg.T("明文缓冲区长度必须与密文相同", "The plaintext buffer must be as long as the ciphertext"), nameof(plaintext));
 
         Span<byte> otk = stackalloc byte[KeySize];
         Poly1305KeyGen(key, nonce, otk);
@@ -56,16 +56,16 @@ internal static class ManagedChaCha20Poly1305
         Poly1305Mac(otk, aad, ciphertext, expected);
 
         if (!CryptographicOperations.FixedTimeEquals(expected, tag))
-            throw new CryptographicException("ChaCha20-Poly1305 认证标签校验失败");
+            throw new CryptographicException(Msg.T("ChaCha20-Poly1305 认证标签校验失败", "ChaCha20-Poly1305 tag verification failed"));
 
         ChaCha20Xor(key, nonce, initialCounter: 1, ciphertext, plaintext);
     }
 
     private static void Validate(ReadOnlySpan<byte> key, ReadOnlySpan<byte> nonce, ReadOnlySpan<byte> tag)
     {
-        if (key.Length != KeySize) throw new ArgumentException($"密钥必须 {KeySize} 字节", nameof(key));
-        if (nonce.Length != NonceSize) throw new ArgumentException($"nonce 必须 {NonceSize} 字节", nameof(nonce));
-        if (tag.Length != TagSize) throw new ArgumentException($"tag 必须 {TagSize} 字节", nameof(tag));
+        if (key.Length != KeySize) throw new ArgumentException(Msg.T($"密钥必须 {KeySize} 字节", $"The key must be {KeySize} bytes"), nameof(key));
+        if (nonce.Length != NonceSize) throw new ArgumentException(Msg.T($"nonce 必须 {NonceSize} 字节", $"The nonce must be {NonceSize} bytes"), nameof(nonce));
+        if (tag.Length != TagSize) throw new ArgumentException(Msg.T($"tag 必须 {TagSize} 字节", $"The tag must be {TagSize} bytes"), nameof(tag));
     }
 
     // ------------------------------------------------------------------ ChaCha20

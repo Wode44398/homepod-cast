@@ -163,7 +163,7 @@ public static class HttpSerializer
     {
         string startLine = ReadLine(readExactly);
         if (startLine.Length == 0)
-            throw new IOException("报文起始行为空");
+            throw new IOException(Msg.T("报文起始行为空", "The message start line is empty"));
 
         var headers = new HttpHeaders();
         while (true)
@@ -172,7 +172,7 @@ public static class HttpSerializer
             if (line.Length == 0) break;
 
             int colon = line.IndexOf(':');
-            if (colon < 0) throw new IOException($"报文头没有冒号：\"{line}\"");
+            if (colon < 0) throw new IOException(Msg.T($"报文头没有冒号：\"{line}\"", $"A header has no colon: \"{line}\""));
             headers.Add(line[..colon].Trim(), line[(colon + 1)..].Trim());
         }
 
@@ -181,20 +181,20 @@ public static class HttpSerializer
         if (lengthHeader is not null &&
             !int.TryParse(lengthHeader, NumberStyles.Integer, CultureInfo.InvariantCulture, out contentLength))
         {
-            throw new IOException($"Content-Length 不是整数：\"{lengthHeader}\"");
+            throw new IOException(Msg.T($"Content-Length 不是整数：\"{lengthHeader}\"", $"Content-Length is not an integer: \"{lengthHeader}\""));
         }
 
         byte[] body = contentLength > 0 ? readExactly(contentLength) : [];
 
         // 起始行以协议串打头 ⇒ 是响应；否则是请求（HomePod 会在控制通道上反向发请求）
         string[] parts = startLine.Split(' ', 3);
-        if (parts.Length < 2) throw new IOException($"报文起始行无法解析：\"{startLine}\"");
+        if (parts.Length < 2) throw new IOException(Msg.T($"报文起始行无法解析：\"{startLine}\"", $"The message start line cannot be parsed: \"{startLine}\""));
 
         if (parts[0].StartsWith("RTSP/", StringComparison.Ordinal) ||
             parts[0].StartsWith("HTTP/", StringComparison.Ordinal))
         {
             if (!int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int code))
-                throw new IOException($"状态码不是整数：\"{startLine}\"");
+                throw new IOException(Msg.T($"状态码不是整数：\"{startLine}\"", $"The status code is not an integer: \"{startLine}\""));
 
             return new HttpMessage
             {
@@ -206,7 +206,7 @@ public static class HttpSerializer
             };
         }
 
-        if (parts.Length < 3) throw new IOException($"请求行缺少协议版本：\"{startLine}\"");
+        if (parts.Length < 3) throw new IOException(Msg.T($"请求行缺少协议版本：\"{startLine}\"", $"The request line lacks the protocol version: \"{startLine}\""));
         return new HttpMessage
         {
             Protocol = parts[2],
@@ -230,7 +230,7 @@ public static class HttpSerializer
                 return Encoding.ASCII.GetString(line.ToArray());
             }
             line.Add(b);
-            if (line.Count > 8192) throw new IOException("报文行超过 8192 字节，多半是解码错位");
+            if (line.Count > 8192) throw new IOException(Msg.T("报文行超过 8192 字节，多半是解码错位", "A message line is longer than 8192 bytes, probably misaligned decoding"));
         }
     }
 }

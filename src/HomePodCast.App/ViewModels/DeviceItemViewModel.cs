@@ -31,8 +31,8 @@ public sealed class DeviceItemViewModel : ObservableObject
     /// 连不上的设备要把原因一起念出来，否则用户只知道"点不动"却不知道为什么。
     /// </summary>
     public string AccessibleName => IsSelectable
-        ? $"{Name}，{Subtitle}"
-        : $"{Name}，{Subtitle}，{Loc.T("S.Badge.HomeOnly")}";
+        ? Msg.T($"{Name}，{Subtitle}", $"{Name}, {Subtitle}")
+        : Msg.T($"{Name}，{Subtitle}，{Loc.T("S.Badge.HomeOnly")}", $"{Name}, {Subtitle}, {Loc.T("S.Badge.HomeOnly")}");
 
     public DeviceIconKind IconKind => Device.IconKind;
 

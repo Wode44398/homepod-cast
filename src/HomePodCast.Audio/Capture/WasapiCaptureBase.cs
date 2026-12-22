@@ -40,9 +40,9 @@ public sealed class AudioCaptureOptions
     internal void Validate()
     {
         if (SampleRate is < 8000 or > 384000)
-            throw new ArgumentOutOfRangeException(nameof(SampleRate), SampleRate, "采样率超出合理范围");
+            throw new ArgumentOutOfRangeException(nameof(SampleRate), SampleRate, Msg.T("采样率超出合理范围", "Sample rate out of range"));
         if (Channels is < 1 or > 8)
-            throw new ArgumentOutOfRangeException(nameof(Channels), Channels, "声道数超出合理范围");
+            throw new ArgumentOutOfRangeException(nameof(Channels), Channels, Msg.T("声道数超出合理范围", "Channel count out of range"));
     }
 }
 

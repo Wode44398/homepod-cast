@@ -81,7 +81,7 @@ public sealed class TimingServer : IDisposable
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
             {
                 // Dispose() 关 socket 会让阻塞中的 Receive 抛出来，这是正常停止路径
-                if (_running) _log?.Invoke($"timing 服务出错：{ex.Message}");
+                if (_running) _log?.Invoke(Msg.T($"timing 服务出错：{ex.Message}", $"Timing service error: {ex.Message}"));
                 return;
             }
         }
@@ -97,7 +97,7 @@ public sealed class TimingServer : IDisposable
         if (_ownsSocket)
         {
             try { _socket.Dispose(); }
-            catch (Exception ex) { _log?.Invoke($"关 timing socket：{ex.Message}"); }
+            catch (Exception ex) { _log?.Invoke(Msg.T($"关 timing socket：{ex.Message}", $"Closing the timing socket: {ex.Message}")); }
         }
         _thread?.Join(2000);
     }

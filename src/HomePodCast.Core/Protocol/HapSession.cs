@@ -96,7 +96,7 @@ public sealed class HapSession : IDisposable
     {
         if (plaintext.Length > MaxFramePlaintext)
             throw new ArgumentException(
-                $"单帧明文不能超过 {MaxFramePlaintext} 字节，收到 {plaintext.Length}", nameof(plaintext));
+                Msg.T($"单帧明文不能超过 {MaxFramePlaintext} 字节，收到 {plaintext.Length}", $"A frame cannot carry more than {MaxFramePlaintext} bytes of plaintext, got {plaintext.Length}"), nameof(plaintext));
 
         byte[] frame = new byte[LengthPrefixBytes + plaintext.Length + TagBytes];
         // 长度前缀是**小端**，而协议里其它多字节整数都是大端 —— 这里最容易顺手写成大端
@@ -123,7 +123,7 @@ public sealed class HapSession : IDisposable
                 int read = _input.Read(_readChunk, 0, _readChunk.Length);
                 if (read <= 0)
                     throw new EndOfStreamException(
-                        $"HAP 连接在还差 {count - _plaintextBuffer.Count} 字节明文时断开");
+                        Msg.T($"HAP 连接在还差 {count - _plaintextBuffer.Count} 字节明文时断开", $"The HAP connection closed with {count - _plaintextBuffer.Count} bytes of plaintext missing"));
                 Feed(_readChunk.AsSpan(0, read));
             }
 
@@ -139,7 +139,7 @@ public sealed class HapSession : IDisposable
             while (_plaintextBuffer.Count == 0)
             {
                 int read = _input.Read(_readChunk, 0, _readChunk.Length);
-                if (read <= 0) throw new EndOfStreamException("HAP 连接已断开");
+                if (read <= 0) throw new EndOfStreamException(Msg.T("HAP 连接已断开", "The HAP connection was closed"));
                 Feed(_readChunk.AsSpan(0, read));
             }
 
@@ -183,7 +183,7 @@ public sealed class HapSession : IDisposable
             {
                 // 包成 IOException：调用方（RTSP/事件通道）统一按"连接坏了"处理
                 throw new IOException(
-                    $"HAP 第 {_readCounter} 帧解密失败（tag 不符）—— 多半是收发计数器错位或密钥方向反了", ex);
+                    Msg.T($"HAP 第 {_readCounter} 帧解密失败（tag 不符）—— 多半是收发计数器错位或密钥方向反了", $"HAP frame {_readCounter} could not be decrypted (tag mismatch); probably misaligned counters or swapped keys"), ex);
             }
 
             _readCounter++;
@@ -228,7 +228,7 @@ public sealed class HapSession : IDisposable
         public void Peek(Span<byte> destination)
         {
             if (destination.Length > _count)
-                throw new InvalidOperationException("缓冲区里的字节不够 Peek");
+                throw new InvalidOperationException(Msg.T("缓冲区里的字节不够 Peek", "Not enough buffered bytes to peek"));
             int firstChunk = Math.Min(destination.Length, _buffer.Length - _head);
             _buffer.AsSpan(_head, firstChunk).CopyTo(destination);
             if (firstChunk < destination.Length)

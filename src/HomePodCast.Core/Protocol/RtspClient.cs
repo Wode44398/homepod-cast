@@ -125,7 +125,7 @@ public sealed class RtspClient
 
             if (!allowError && !response.IsSuccess)
                 throw new RtspException(response.StatusCode, response.Body,
-                    $"{method} 失败：{response.StatusCode} {response.ReasonPhrase}");
+                    Msg.T($"{method} 失败：{response.StatusCode} {response.ReasonPhrase}", $"{method} failed: {response.StatusCode} {response.ReasonPhrase}"));
 
             return response;
         }
@@ -151,7 +151,7 @@ public sealed class RtspClient
             {
                 // HomePod 在控制通道上反向发的请求：和事件通道一样回个 200 OK
                 _transport.Write(EventChannel.BuildAcknowledgement(message));
-                _log?.Invoke($"RTSP 通道收到反向请求 {message.Method} {message.Uri}，已回 200 OK");
+                _log?.Invoke(Msg.T($"RTSP 通道收到反向请求 {message.Method} {message.Uri}，已回 200 OK", $"The RTSP channel received a reverse request {message.Method} {message.Uri}, answered 200 OK"));
             }
             else
             {
@@ -162,11 +162,11 @@ public sealed class RtspClient
                 {
                     return message;
                 }
-                _log?.Invoke($"丢弃 CSeq 不匹配的响应：期望 {cseq}，收到 {got}");
+                _log?.Invoke(Msg.T($"丢弃 CSeq 不匹配的响应：期望 {cseq}，收到 {got}", $"Dropped a response with the wrong CSeq: expected {cseq}, got {got}"));
             }
 
             if (Stopwatch.GetTimestamp() > deadline)
-                throw new TimeoutException($"{method} 等响应超过 {TimeoutMs} ms（CSeq {cseq}）");
+                throw new TimeoutException(Msg.T($"{method} 等响应超过 {TimeoutMs} ms（CSeq {cseq}）", $"{method} got no response within {TimeoutMs} ms (CSeq {cseq})"));
         }
     }
 
@@ -185,7 +185,7 @@ public sealed class RtspClient
         }
         catch (Exception ex) when (ex is IOException or TimeoutException or BplistException)
         {
-            _log?.Invoke($"GET /info 失败（忽略）：{ex.Message}");
+            _log?.Invoke(Msg.T($"GET /info 失败（忽略）：{ex.Message}", $"GET /info failed (ignored): {ex.Message}"));
             return [];
         }
     }

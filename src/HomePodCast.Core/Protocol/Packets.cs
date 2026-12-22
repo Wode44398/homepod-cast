@@ -54,7 +54,7 @@ public static class Packets
     {
         if (pcm.Length != AudioPayloadBytes)
             throw new ArgumentException(
-                $"音频负载必须是 {AudioPayloadBytes} 字节（352 帧 s16 立体声），收到 {pcm.Length}", nameof(pcm));
+                Msg.T($"音频负载必须是 {AudioPayloadBytes} 字节（352 帧 s16 立体声），收到 {pcm.Length}", $"The audio payload must be {AudioPayloadBytes} bytes (352 frames, s16 stereo), got {pcm.Length}"), nameof(pcm));
 
         byte[] packet = new byte[AudioPacketBytes];
         WriteAudioPacket(packet, first, seq, rtptime, ssrc, pcm, crypto, counter);
@@ -71,10 +71,10 @@ public static class Packets
     {
         if (pcm.Length != AudioPayloadBytes)
             throw new ArgumentException(
-                $"音频负载必须是 {AudioPayloadBytes} 字节（352 帧 s16 立体声），收到 {pcm.Length}", nameof(pcm));
+                Msg.T($"音频负载必须是 {AudioPayloadBytes} 字节（352 帧 s16 立体声），收到 {pcm.Length}", $"The audio payload must be {AudioPayloadBytes} bytes (352 frames, s16 stereo), got {pcm.Length}"), nameof(pcm));
         if (packet.Length != AudioPacketBytes)
             throw new ArgumentException(
-                $"包缓冲必须是 {AudioPacketBytes} 字节，收到 {packet.Length}", nameof(packet));
+                Msg.T($"包缓冲必须是 {AudioPacketBytes} 字节，收到 {packet.Length}", $"The packet buffer must be {AudioPacketBytes} bytes, got {packet.Length}"), nameof(packet));
 
         packet[0] = RtpVersionMarker;
         packet[1] = first ? AudioTypeFirst : AudioTypeSubsequent;
@@ -183,7 +183,7 @@ public static class Packets
     {
         if (request.Length < TimingPacketBytes)
             throw new ArgumentException(
-                $"timing 请求必须至少 {TimingPacketBytes} 字节，收到 {request.Length}", nameof(request));
+                Msg.T($"timing 请求必须至少 {TimingPacketBytes} 字节，收到 {request.Length}", $"A timing request must be at least {TimingPacketBytes} bytes, got {request.Length}"), nameof(request));
 
         byte[] reply = new byte[TimingPacketBytes];
         reply[0] = request[0];
@@ -248,7 +248,7 @@ public static class Packets
     {
         if (originalPacket.Length != AudioPacketBytes)
             throw new ArgumentException(
-                $"重传的原包必须是 {AudioPacketBytes} 字节，收到 {originalPacket.Length}", nameof(originalPacket));
+                Msg.T($"重传的原包必须是 {AudioPacketBytes} 字节，收到 {originalPacket.Length}", $"The original packet to retransmit must be {AudioPacketBytes} bytes, got {originalPacket.Length}"), nameof(originalPacket));
 
         byte[] reply = new byte[RetransmitReplyBytes];
         reply[0] = RtpVersionMarker;

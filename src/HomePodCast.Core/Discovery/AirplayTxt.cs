@@ -95,7 +95,7 @@ public sealed record AirplayTxt
     public string Model { get; init; } = string.Empty;
 
     /// <summary>机型的中文显示名。</summary>
-    public string ModelDisplayName => AirplayModel.DisplayName(Model);
+    public string ModelDisplayName => Msg.English ? AirplayModel.EnglishName(Model) : AirplayModel.DisplayName(Model);
 
     /// <summary>机型的图标类别。</summary>
     public DeviceIconKind IconKind => AirplayModel.IconKind(Model);

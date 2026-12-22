@@ -68,7 +68,7 @@ public static class Timing
     /// </summary>
     public static long Ntp2Ts(ulong ntp, long rate)
     {
-        if (rate <= 0) throw new ArgumentOutOfRangeException(nameof(rate), "采样率必须为正");
+        if (rate <= 0) throw new ArgumentOutOfRangeException(nameof(rate), Msg.T("采样率必须为正", "The sample rate must be positive"));
         UInt128 wide = ((UInt128)ntp >> 16) * (ulong)rate;
         return (long)(ulong)(wide >> 16);
     }
@@ -79,7 +79,7 @@ public static class Timing
     /// </summary>
     public static ulong Ts2Ntp(long ts, long rate)
     {
-        if (rate <= 0) throw new ArgumentOutOfRangeException(nameof(rate), "采样率必须为正");
+        if (rate <= 0) throw new ArgumentOutOfRangeException(nameof(rate), Msg.T("采样率必须为正", "The sample rate must be positive"));
         UInt128 wide = ((UInt128)(ulong)ts << 16) / (ulong)rate;
         return (ulong)(wide << 16);
     }

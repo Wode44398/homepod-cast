@@ -49,8 +49,8 @@ public sealed class LatencyOptionViewModel(LatencyPreset preset) : ObservableObj
 
     /// <summary>屏幕阅读器念的那一句：档位名 + 毫秒数（+ 实验标）。</summary>
     public string AccessibleName => Preset.Experimental
-        ? $"{Title}，{MsText}，{ExperimentalTag}"
-        : $"{Title}，{MsText}";
+        ? Msg.T($"{Title}，{MsText}，{ExperimentalTag}", $"{Title}, {MsText}, {ExperimentalTag}")
+        : Msg.T($"{Title}，{MsText}", $"{Title}, {MsText}");
 
     public void RefreshStrings()
     {

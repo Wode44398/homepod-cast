@@ -108,7 +108,7 @@ public sealed class EventChannel : IDisposable
             catch (Exception ex) when (ex is SocketException or IOException)
             {
                 last = ex;
-                _log?.Invoke($"事件通道第 {Attempts}/{_maxAttempts} 次连接失败：{ex.Message}");
+                _log?.Invoke(Msg.T($"事件通道第 {Attempts}/{_maxAttempts} 次连接失败：{ex.Message}", $"Event channel connection attempt {Attempts}/{_maxAttempts} failed: {ex.Message}"));
                 if (Attempts < _maxAttempts) Thread.Sleep(_retryDelayMs);
             }
         }
@@ -116,7 +116,7 @@ public sealed class EventChannel : IDisposable
         if (_stream is null)
         {
             Attempts = _maxAttempts;
-            throw new IOException($"事件通道连了 {_maxAttempts} 次都没连上", last);
+            throw new IOException(Msg.T($"事件通道连了 {_maxAttempts} 次都没连上", $"The event channel could not connect after {_maxAttempts} attempts"), last);
         }
 
         _session = new HapSession(_stream, _stream, _outKey, _inKey);
@@ -139,7 +139,7 @@ public sealed class EventChannel : IDisposable
                 HttpMessage request = HttpSerializer.Read(session.ReadExactly);
                 if (!request.IsRequest)
                 {
-                    _log?.Invoke($"事件通道收到的不是请求（状态 {request.StatusCode}），忽略");
+                    _log?.Invoke(Msg.T($"事件通道收到的不是请求（状态 {request.StatusCode}），忽略", $"The event channel received something other than a request (status {request.StatusCode}), ignored"));
                     continue;
                 }
 
@@ -151,13 +151,13 @@ public sealed class EventChannel : IDisposable
         catch (Exception ex)
         {
             if (!_running) return; // 我们自己在关，不算事
-            _log?.Invoke($"事件通道读循环结束：{ex.Message}");
+            _log?.Invoke(Msg.T($"事件通道读循环结束：{ex.Message}", $"Event channel read loop ended: {ex.Message}"));
 
             // 对端把事件通道关了 = 这个会话在设备那边已经没了（被别的发送端顶掉、设备重启、网络断）。
             // 以前这里只记一行日志，上层要再等 feedback 连续失败 3 次（约 6 秒）才知道，
             // 而如果 RTSP 那条 TCP 碰巧还活着，就永远不知道 —— 界面一直亮着"推流中"。
             try { Closed?.Invoke(this, ex.Message); }
-            catch (Exception handlerEx) { _log?.Invoke($"事件通道关闭回调抛异常（已吞掉）：{handlerEx.Message}"); }
+            catch (Exception handlerEx) { _log?.Invoke(Msg.T($"事件通道关闭回调抛异常（已吞掉）：{handlerEx.Message}", $"The event channel close handler threw (ignored): {handlerEx.Message}")); }
         }
     }
 
@@ -178,11 +178,11 @@ public sealed class EventChannel : IDisposable
         }
         catch (Exception ex) when (ex is BplistException or FormatException)
         {
-            _log?.Invoke($"事件通道推送的 body 不是 bplist，跳过解析：{ex.Message}");
+            _log?.Invoke(Msg.T($"事件通道推送的 body 不是 bplist，跳过解析：{ex.Message}", $"The event channel body is not a bplist, skipped: {ex.Message}"));
         }
 
         try { RequestReceived.Invoke(this, new DeviceEventArgs(request, body)); }
-        catch (Exception ex) { _log?.Invoke($"事件处理器抛异常（已吞掉，不影响会话）：{ex.Message}"); }
+        catch (Exception ex) { _log?.Invoke(Msg.T($"事件处理器抛异常（已吞掉，不影响会话）：{ex.Message}", $"An event handler threw (ignored, the session continues): {ex.Message}")); }
     }
 
     /// <summary>
@@ -228,7 +228,7 @@ public sealed class EventChannel : IDisposable
         _disposed = true;
         _running = false;
 
-        try { _stream?.Dispose(); } catch (Exception ex) { _log?.Invoke($"关事件通道 socket：{ex.Message}"); }
+        try { _stream?.Dispose(); } catch (Exception ex) { _log?.Invoke(Msg.T($"关事件通道 socket：{ex.Message}", $"Closing the event channel socket: {ex.Message}")); }
 
         // 读线程阻塞在 Read 上，关流会让它抛异常退出
         _reader?.Join(2000);

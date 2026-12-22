@@ -155,22 +155,22 @@ internal static class HrText
     {
         AudClnt.E_NOT_INITIALIZED => "AUDCLNT_E_NOT_INITIALIZED",
         AudClnt.E_ALREADY_INITIALIZED => "AUDCLNT_E_ALREADY_INITIALIZED",
-        AudClnt.E_WRONG_ENDPOINT_TYPE => "AUDCLNT_E_WRONG_ENDPOINT_TYPE（loopback 开在了采集端点上）",
-        AudClnt.E_DEVICE_INVALIDATED => "AUDCLNT_E_DEVICE_INVALIDATED（设备被拔出/禁用）",
-        AudClnt.E_OUT_OF_ORDER => "AUDCLNT_E_OUT_OF_ORDER（GetBuffer/ReleaseBuffer 没有严格交替）",
-        AudClnt.E_UNSUPPORTED_FORMAT => "AUDCLNT_E_UNSUPPORTED_FORMAT（漏了 AUTOCONVERTPCM？）",
-        AudClnt.E_DEVICE_IN_USE => "AUDCLNT_E_DEVICE_IN_USE（别的 app 占了独占模式）",
-        AudClnt.E_SERVICE_NOT_RUNNING => "AUDCLNT_E_SERVICE_NOT_RUNNING（Windows Audio 服务没跑）",
-        AudClnt.E_BUFDURATION_PERIOD_NOT_EQUAL => "AUDCLNT_E_BUFDURATION_PERIOD_NOT_EQUAL（共享+事件模式两个时长必须都传 0）",
-        AudClnt.E_EVENTHANDLE_NOT_SET => "AUDCLNT_E_EVENTHANDLE_NOT_SET（Start 之前忘了 SetEventHandle）",
+        AudClnt.E_WRONG_ENDPOINT_TYPE => Msg.T("AUDCLNT_E_WRONG_ENDPOINT_TYPE（loopback 开在了采集端点上）", "AUDCLNT_E_WRONG_ENDPOINT_TYPE (loopback opened on a capture endpoint)"),
+        AudClnt.E_DEVICE_INVALIDATED => Msg.T("AUDCLNT_E_DEVICE_INVALIDATED（设备被拔出/禁用）", "AUDCLNT_E_DEVICE_INVALIDATED (the device was unplugged or disabled)"),
+        AudClnt.E_OUT_OF_ORDER => Msg.T("AUDCLNT_E_OUT_OF_ORDER（GetBuffer/ReleaseBuffer 没有严格交替）", "AUDCLNT_E_OUT_OF_ORDER (GetBuffer/ReleaseBuffer not strictly alternating)"),
+        AudClnt.E_UNSUPPORTED_FORMAT => Msg.T("AUDCLNT_E_UNSUPPORTED_FORMAT（漏了 AUTOCONVERTPCM？）", "AUDCLNT_E_UNSUPPORTED_FORMAT (AUTOCONVERTPCM missing?)"),
+        AudClnt.E_DEVICE_IN_USE => Msg.T("AUDCLNT_E_DEVICE_IN_USE（别的 app 占了独占模式）", "AUDCLNT_E_DEVICE_IN_USE (another app has exclusive use of the device)"),
+        AudClnt.E_SERVICE_NOT_RUNNING => Msg.T("AUDCLNT_E_SERVICE_NOT_RUNNING（Windows Audio 服务没跑）", "AUDCLNT_E_SERVICE_NOT_RUNNING (the Windows Audio service is not running)"),
+        AudClnt.E_BUFDURATION_PERIOD_NOT_EQUAL => Msg.T("AUDCLNT_E_BUFDURATION_PERIOD_NOT_EQUAL（共享+事件模式两个时长必须都传 0）", "AUDCLNT_E_BUFDURATION_PERIOD_NOT_EQUAL (both durations must be 0 in shared event mode)"),
+        AudClnt.E_EVENTHANDLE_NOT_SET => Msg.T("AUDCLNT_E_EVENTHANDLE_NOT_SET（Start 之前忘了 SetEventHandle）", "AUDCLNT_E_EVENTHANDLE_NOT_SET (SetEventHandle missing before Start)"),
         AudClnt.E_INVALID_DEVICE_PERIOD => "AUDCLNT_E_INVALID_DEVICE_PERIOD",
         AudClnt.E_INVALID_STREAM_FLAG => "AUDCLNT_E_INVALID_STREAM_FLAG",
         AudClnt.E_RESOURCES_INVALIDATED => "AUDCLNT_E_RESOURCES_INVALIDATED",
         AudClnt.E_EXCLUSIVE_MODE_ONLY => "AUDCLNT_E_EXCLUSIVE_MODE_ONLY",
-        Interop.HResult.E_NOTIMPL => "E_NOTIMPL（进程 loopback 的 GetMixFormat 就是这个，属正常）",
+        Interop.HResult.E_NOTIMPL => Msg.T("E_NOTIMPL（进程 loopback 的 GetMixFormat 就是这个，属正常）", "E_NOTIMPL (expected for GetMixFormat on process loopback)"),
         Interop.HResult.E_INVALIDARG => "E_INVALIDARG",
         Interop.HResult.E_NOINTERFACE => "E_NOINTERFACE",
-        Interop.HResult.AUDCLNT_E_SESSION_DISCONNECTED => "AUDCLNT_E_SESSION_DISCONNECTED（会话随进程退出消失了）",
+        Interop.HResult.AUDCLNT_E_SESSION_DISCONNECTED => Msg.T("AUDCLNT_E_SESSION_DISCONNECTED（会话随进程退出消失了）", "AUDCLNT_E_SESSION_DISCONNECTED (the session ended with its process)"),
         _ => ""
     };
 }
@@ -182,7 +182,7 @@ public sealed class WasapiException : Exception
     public int ErrorCode { get; }
 
     internal WasapiException(string what, int hr)
-        : base($"{what} 失败：0x{hr:X8} {HrText.Describe(hr)}")
+        : base(Msg.T($"{what} 失败：0x{hr:X8} {HrText.Describe(hr)}", $"{what} failed: 0x{hr:X8} {HrText.Describe(hr)}"))
     {
         ErrorCode = hr;
         HResult = hr;

@@ -73,18 +73,18 @@ public static class RenderHealthCheck
         int? range = MeasureLuminanceRange(hwnd);
         if (range is null)
         {
-            log?.Invoke("渲染自检：取窗口图失败，跳过（不做降级，宁可漏判也不误判）");
+            log?.Invoke(Msg.T("渲染自检：取窗口图失败，跳过（不做降级，宁可漏判也不误判）", "Render check: could not capture the window, skipped"));
             return Result.Skipped;
         }
 
         if (range >= BlankLuminanceRange)
         {
-            log?.Invoke($"渲染自检：正常（亮度极差 {range}）");
+            log?.Invoke(Msg.T($"渲染自检：正常（亮度极差 {range}）", $"Render check: OK (luminance range {range})"));
             return Result.Healthy;
         }
 
-        log?.Invoke($"渲染自检：窗口亮度极差只有 {range} —— 硬件呈现没有输出，切软件渲染。"
-                    + "常见原因是系统里装了虚拟显示适配器（远程控制/串流软件）。");
+        log?.Invoke(Msg.T($"渲染自检：窗口亮度极差只有 {range} —— 硬件呈现没有输出，切软件渲染。", $"Render check: window luminance range is only {range}; hardware rendering produced no output, switching to software rendering. ")
+                    + Msg.T("常见原因是系统里装了虚拟显示适配器（远程控制/串流软件）。", "This is usually caused by a virtual display adapter (remote control or streaming software)."));
 
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 

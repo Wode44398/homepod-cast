@@ -69,7 +69,7 @@ public static class StartupManager
     {
         if (DryRun) { _dryRunEnabled = true; return; }
         using var run = Registry.CurrentUser.CreateSubKey(RunKey, writable: true)
-                        ?? throw new InvalidOperationException("打不开 HKCU 的 Run 键");
+                        ?? throw new InvalidOperationException(Msg.T("打不开 HKCU 的 Run 键", "Cannot open the HKCU Run key"));
         run.SetValue(ValueName, CommandLine, RegistryValueKind.String);
     }
 
