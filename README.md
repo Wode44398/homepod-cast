@@ -40,4 +40,8 @@ The built page is checked in, so Node is not required. Protocol notes, measureme
 
 The AirPlay 2 implementation was checked against [pyatv](https://github.com/postlund/pyatv). Some UI controls come from [bridge](https://github.com/Wode44398/bridge). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## License
+
+[MIT](LICENSE). Third-party parts keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Apple's symbols, trademarks and product designs are not covered.
+
 Unofficial project, not affiliated with or endorsed by Apple Inc. Apple, HomePod, AirPlay and Apple TV are trademarks of Apple Inc.

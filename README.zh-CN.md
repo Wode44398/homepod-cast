@@ -40,4 +40,8 @@ dotnet run --project src/HomePodCast.App -- --ui-demo   # 用假设备看界面
 
 AirPlay 2 的实现对照 [pyatv](https://github.com/postlund/pyatv) 核对，部分界面控件来自 [bridge](https://github.com/Wode44398/bridge)，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
+## 许可证
+
+[MIT](LICENSE)。第三方部分沿用各自的许可证，见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；Apple 的符号、商标和产品外观不在授权范围内。
+
 本项目为非官方项目，与 Apple Inc. 无关联，也未获其认可。Apple、HomePod、AirPlay、Apple TV 是 Apple Inc. 的商标。
