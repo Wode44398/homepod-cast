@@ -1,0 +1,33 @@
+# build
+bin/
+obj/
+*.user
+.vs/
+publish/
+artifacts/
+
+# python probe
+tools/probe/__pycache__/
+tools/probe/*.pyc
+tools/probe/.venv/
+tools/probe/captures/*
+# 参考抓包：C# 实现逐字节对照的基准，必须入库
+!tools/probe/captures/20260906-231900-REFERENCE/
+
+# local
+*.log
+__pycache__/
+.artifacts/
+dist/
+
+# android（Gradle 产物与本机路径，源码要入库）
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+.cxx/
+
+# 新界面（src/HomePodCast.Web）：打包产物 dist/index.html 要入库（exe 构建时直接嵌它，不依赖 node），临时目录不要
+!src/HomePodCast.Web/dist/
+src/HomePodCast.Web/.build/

@@ -1,0 +1,210 @@
+<!--
+    简体中文（默认语言）。ui-spec 第 8 节要求字符串集中在这里。
+    键名规则：S.<区域>.<用途>；带 {0} 的条目只能从代码里用 Loc.F() 取，XAML 直接绑会显示占位符原文。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+
+    <s:String x:Key="S.App.Name">HomePod Cast</s:String>
+
+    <!-- 标题栏 -->
+    <s:String x:Key="S.TitleBar.Settings">设置</s:String>
+    <s:String x:Key="S.TitleBar.Minimize">最小化</s:String>
+    <s:String x:Key="S.TitleBar.Close">关闭</s:String>
+
+    <!-- 设备 -->
+    <s:String x:Key="S.Devices.FoundFmt">已发现 {0} 台设备</s:String>
+    <s:String x:Key="S.Devices.Rescan">重新扫描</s:String>
+    <s:String x:Key="S.Devices.Scanning">正在扫描…</s:String>
+    <s:String x:Key="S.Devices.EmptyTitle">未发现设备</s:String>
+    <s:String x:Key="S.Devices.EmptyHint">请确认电脑与 HomePod 连接同一 Wi-Fi。</s:String>
+    <s:String x:Key="S.Devices.HomeOnlyHint">请在「家庭」App 的 HomePod 设置中，将「允许扬声器访问」改为「同一网络中的任何人」。</s:String>
+    <s:String x:Key="S.Devices.PasswordUnsupported">此设备需要密码，当前版本尚不支持。</s:String>
+    <s:String x:Key="S.Devices.Disconnect">断开</s:String>
+    <s:String x:Key="S.Devices.Connect">连接</s:String>
+    <s:String x:Key="S.Badge.AirPlay2">AirPlay 2</s:String>
+    <s:String x:Key="S.Badge.AirPlay1">AirPlay 1</s:String>
+    <s:String x:Key="S.Badge.NeedPassword">需要密码</s:String>
+    <s:String x:Key="S.Badge.HomeOnly">仅限家庭成员</s:String>
+
+    <!-- 音源 -->
+    <s:String x:Key="S.Source.Title">音源</s:String>
+    <s:String x:Key="S.Source.SystemMix">系统声音</s:String>
+    <s:String x:Key="S.Source.Device">指定设备</s:String>
+    <s:String x:Key="S.Source.Process">指定应用</s:String>
+    <s:String x:Key="S.Source.File">本地文件</s:String>
+    <s:String x:Key="S.Source.Passthrough">直通</s:String>
+    <s:String x:Key="S.Source.FormatFmt">{0} Hz · {1} · {2} 声道 → 44100 Hz / 16-bit</s:String>
+    <s:String x:Key="S.Source.FormatPassthroughFmt">{0} Hz · {1} · {2} 声道 · 直通</s:String>
+    <s:String x:Key="S.Source.ProcessUnsupported">当前系统不支持「指定应用」。</s:String>
+    <!-- {0} = 需要的 Windows 内部版本号，{1} = 本机版本。带上版本号用户才知道该升级还是该换机器。 -->
+    <s:String x:Key="S.Source.ProcessUnsupportedFmt">「指定应用」需要 Windows 11（内部版本 {0} 或更高），本机为 {1}。请改用「系统声音」或「指定设备」。</s:String>
+    <!-- {0} = 端点名。loopback 流只能开在渲染端点上，开在采集端点是 AUDCLNT_E_WRONG_ENDPOINT_TYPE。 -->
+    <s:String x:Key="S.Source.CaptureEndpointUnsupportedFmt">「{0}」是录音设备，当前版本仅支持从播放设备采集。请选择播放设备。</s:String>
+    <s:String x:Key="S.Source.FileUnsupported">尚不支持播放本地文件，所选文件不会推流。请改用「系统声音」「指定设备」或「指定应用」。</s:String>
+    <!-- {0} = 端点 ID。设备被拔掉/禁用后旧的选择会落到这里。 -->
+    <s:String x:Key="S.Source.EndpointGoneFmt">未找到所选音频设备（{0}）。请重新选择设备。</s:String>
+    <s:String x:Key="S.Source.PickFile">选择音频文件…</s:String>
+    <s:String x:Key="S.Source.DropHint">将音频文件拖到此处，或点击选择</s:String>
+    <s:String x:Key="S.Source.NoSession">暂无正在播放的应用</s:String>
+
+    <!-- 电平表 -->
+    <s:String x:Key="S.Meter.Title">电平</s:String>
+    <s:String x:Key="S.Meter.Left">L</s:String>
+    <s:String x:Key="S.Meter.Right">R</s:String>
+    <s:String x:Key="S.Meter.Clip">削波</s:String>
+
+    <!-- 音量 -->
+    <s:String x:Key="S.Volume.Title">音量</s:String>
+    <s:String x:Key="S.Volume.Note">HomePod 音量仅由此滑块控制，不受 Windows 音量与静音影响。</s:String>
+    
+    <s:String x:Key="S.Volume.Mute">静音</s:String>
+    <s:String x:Key="S.Volume.Unmute">取消静音</s:String>
+
+    <!-- 延迟 -->
+    <s:String x:Key="S.Cal.Default">使用默认档位</s:String>
+    <s:String x:Key="S.Cal.Preparing">正在检测麦克风和网络…</s:String>
+    <s:String x:Key="S.Cal.Reference">正在确认测试音</s:String>
+    <s:String x:Key="S.Cal.Search">正在测试提前量</s:String>
+    <s:String x:Key="S.Cal.Verify">正在复核最低提前量</s:String>
+    <s:String x:Key="S.Cal.Combining">正在合并声学和网络数据…</s:String>
+    <s:String x:Key="S.Cal.Silent">麦克风信号不可用，正在静默估算…</s:String>
+    <s:String x:Key="S.Cal.Failed">样本不足，已保留原设置</s:String>
+    <s:String x:Key="S.Cal.Combined">聚合校准</s:String>
+    <s:String x:Key="S.Cal.Estimated">静默估算</s:String>
+    <s:String x:Key="S.Cal.Guard"> · 余量 {0} ms</s:String>
+    <s:String x:Key="S.Cal.Unsaved"> · 仅本次</s:String>
+    <s:String x:Key="S.Cal.Start">开始校准</s:String>
+    <s:String x:Key="S.Cal.Stop">取消校准</s:String>
+    <s:String x:Key="S.Cal.Reset">恢复默认</s:String>
+    <s:String x:Key="S.Cal.Explain">校准期间 HomePod 会播放短音，默认麦克风仅在本地分析。信号不可用时自动静默估算。</s:String>
+    <s:String x:Key="S.Latency.Title">延迟</s:String>
+    <s:String x:Key="S.Latency.Extreme">极限</s:String>
+    <s:String x:Key="S.Latency.Low">低</s:String>
+    <s:String x:Key="S.Latency.Balanced">均衡</s:String>
+    <s:String x:Key="S.Latency.Stable">稳定</s:String>
+    <s:String x:Key="S.Latency.VeryStable">极稳</s:String>
+    <s:String x:Key="S.Latency.Experimental">实验性</s:String>
+    <s:String x:Key="S.Latency.Desc.Extreme">最接近同步。此档缓冲最少，网络波动时可能出现断音。</s:String>
+    <s:String x:Key="S.Latency.Desc.Low">适合视频与游戏。在有线网络或信号良好的 Wi-Fi 下稳定。</s:String>
+    <s:String x:Key="S.Latency.Desc.Balanced">适合日常使用，余量充足。</s:String>
+    <s:String x:Key="S.Latency.Desc.Stable">适合 Wi-Fi 信号一般或电脑负载较高时使用。</s:String>
+    <s:String x:Key="S.Latency.Desc.VeryStable">适合网络较差时使用，仅建议用于听音乐。</s:String>
+    <!-- {0} = 预计端到端毫秒，{1} = 缓冲提前量（带正负号），{2} = 设备固定量 -->
+    <s:String x:Key="S.Latency.EstimateFmt">预计约 {0} ms，自电脑发声至 HomePod 发声。</s:String>
+    <!-- 推流中显示的实测值，参数同上，但 {0}/{1} 是实测 -->
+    <s:String x:Key="S.Latency.LiveFmt">预计约 {0} ms，按当前提前量计算。</s:String>
+    <s:String x:Key="S.Latency.HeadlineFmt">约 {0} ms</s:String>
+    <s:String x:Key="S.Latency.SwitchWarning">切换档位将重建会话，声音中断约 1 秒。</s:String>
+    <s:String x:Key="S.Latency.GoodNetworkHint">网络状况良好，可使用「低」档。</s:String>
+    <s:String x:Key="S.Latency.TrySwitch">切换到「低」</s:String>
+
+    <!-- 诊断 -->
+    <s:String x:Key="S.Diag.Title">诊断</s:String>
+    <s:String x:Key="S.Diag.SummaryFmt">已推流 {0} · 延迟约 {2} ms · 重传 {1} · 漂移 {3} ppm</s:String>
+    <s:String x:Key="S.Diag.SummaryIdle">尚未开始推流</s:String>
+    <s:String x:Key="S.Diag.PacketsFrames">已发包 / 已发帧</s:String>
+    <s:String x:Key="S.Diag.Retransmit">重传请求 / 已应答</s:String>
+    <s:String x:Key="S.Diag.Queue">缓冲提前量</s:String>
+    <s:String x:Key="S.Diag.QueueFmt">{1} ms · 目标 {0} ms</s:String>
+    <s:String x:Key="S.Diag.Capture">采集</s:String>
+    <!-- {0} = 采集后端，{1} = 补的静音包数，{2} = 丢的包数，{3} = 采集丢帧次数 -->
+    <s:String x:Key="S.Diag.CaptureFmt">{0} · 补包 {1} · 丢包 {2} · 采集断点 {3}</s:String>
+    <s:String x:Key="S.Diag.Link">链路</s:String>
+    <!-- {0} = 距上次对表的秒数，{1} = 重连次数，{2} = 发送失败次数 -->
+    <s:String x:Key="S.Diag.LinkFmt">上次对时 {0} 秒前 · 重连 {1} 次 · 发送失败 {2} 次</s:String>
+    <s:String x:Key="S.Diag.Drift">时钟漂移</s:String>
+    <s:String x:Key="S.Diag.DriftFmt">{0} ppm · 重采样比 {1}</s:String>
+    <s:String x:Key="S.Diag.Rtt">RTSP 往返</s:String>
+    <s:String x:Key="S.Diag.SessionKey">会话密钥</s:String>
+    <s:String x:Key="S.Diag.SessionKeyOk">已建立（瞬态配对）</s:String>
+    <s:String x:Key="S.Diag.SessionKeyNo">未建立</s:String>
+    <s:String x:Key="S.Diag.Receiver">接收端</s:String>
+    <s:String x:Key="S.Diag.RecentEvents">最近事件</s:String>
+    <s:String x:Key="S.Diag.Export">导出诊断日志</s:String>
+    <s:String x:Key="S.Diag.QueueChartTitle">缓冲提前量 · 近 60 秒 · 单位 ms</s:String>
+
+    <!-- 状态与错误话术 -->
+    <s:String x:Key="S.State.Idle">未连接</s:String>
+    <s:String x:Key="S.State.Pairing">正在配对…</s:String>
+    <s:String x:Key="S.State.Connected">已连接</s:String>
+    <s:String x:Key="S.State.Streaming">推流中</s:String>
+    <s:String x:Key="S.State.Reconnecting">正在重新连接…</s:String>
+    <s:String x:Key="S.State.Preempted">已被其他设备接管</s:String>
+    <s:String x:Key="S.State.Failed">连接已断开</s:String>
+    <s:String x:Key="S.State.ReconnectingFmt">正在重新连接（{0}/{1}）…</s:String>
+    <s:String x:Key="S.State.ReconnectingSlow">暂时无法连接，每 30 秒重试一次</s:String>
+    <!-- 失败话术。ui-spec 第 5 节：每条都必须给出下一步动作。 -->
+    <s:String x:Key="S.Error.HomeMembersOnly">HomePod 拒绝连接。请在「家庭」App 中长按 HomePod，进入设置，将「允许扬声器访问」改为「同一网络中的任何人」。</s:String>
+    <s:String x:Key="S.Error.PasswordRequired">此设备已设置密码，当前版本尚不支持。请在设备设置中移除密码后重试。</s:String>
+    <s:String x:Key="S.Error.Preempted">设备已被其他来源接管，例如 iPhone 正在向此设备播放。请在对方停止后点击「重新连接」。</s:String>
+    <s:String x:Key="S.Error.ConnectFailedFmt">连接失败：{0}。请确认电脑与设备连接同一 Wi-Fi，然后点击「重新连接」。</s:String>
+    <s:String x:Key="S.Error.CaptureFailedFmt">音频采集失败：{0}。请更换音源，或重新插拔音频设备后重试。</s:String>
+    <s:String x:Key="S.Error.DiscoveryFailedFmt">无法启动设备发现：{0}。请检查防火墙是否拦截 UDP 5353 端口，或更换网络后重新启动应用。</s:String>
+    <s:String x:Key="S.Err.PairFailedFmt">HomePod 拒绝配对（错误码 {0}）。请确认「允许扬声器访问」未设为「仅限家庭成员」。</s:String>
+    <s:String x:Key="S.Err.RetriesExhausted">连接已断开。请检查 Wi-Fi 后点击「重新连接」。</s:String>
+    <s:String x:Key="S.Err.Preempted">HomePod 已被其他设备接管，例如 iPhone。请在对方停止后重试。</s:String>
+    <s:String x:Key="S.Err.Silence">采集到的信号为静音。使用独占模式输出的播放器（例如 ASIO 或 WASAPI 独占）无法被采集。</s:String>
+    <s:String x:Key="S.Action.Reconnect">重新连接</s:String>
+    <s:String x:Key="S.Action.Start">开始推流</s:String>
+    <s:String x:Key="S.Action.Stop">停止推流</s:String>
+
+    <!-- 设置页 -->
+    <s:String x:Key="S.Settings.Title">设置</s:String>
+    <s:String x:Key="S.Settings.Back">返回</s:String>
+    <s:String x:Key="S.Settings.General">通用</s:String>
+    <s:String x:Key="S.Settings.RunAtStartup">开机启动</s:String>
+    <s:String x:Key="S.Settings.RunAtStartupBlocked">已被系统的「启动应用」设置禁用，请在任务管理器中恢复。</s:String>
+    <s:String x:Key="S.Settings.StartMinimized">启动时最小化到托盘</s:String>
+    <s:String x:Key="S.Settings.CloseAction">关闭窗口时退出</s:String>
+    <s:String x:Key="S.Settings.CloseHide">最小化到托盘</s:String>
+    <s:String x:Key="S.Settings.CloseExit">退出</s:String>
+    <s:String x:Key="S.Settings.CloseActionHint">未开启时，关闭窗口将最小化到托盘。</s:String>
+    <s:String x:Key="S.Settings.Theme">外观</s:String>
+    <s:String x:Key="S.Settings.ThemeSystem">跟随系统</s:String>
+    <s:String x:Key="S.Settings.ThemeLight">浅色</s:String>
+    <s:String x:Key="S.Settings.ThemeDark">深色</s:String>
+    <s:String x:Key="S.Settings.Language">语言</s:String>
+    <s:String x:Key="S.Settings.LangChinese">中文</s:String>
+    <s:String x:Key="S.Settings.LangEnglish">English</s:String>
+    <s:String x:Key="S.Settings.Notifications">气泡通知</s:String>
+    <s:String x:Key="S.Settings.Hotkey">全局快捷键</s:String>
+    <s:String x:Key="S.Settings.HotkeyConflict">此组合键已被其他程序占用，请更换。</s:String>
+    <s:String x:Key="S.Settings.Connection">连接</s:String>
+    <s:String x:Key="S.Settings.AutoReconnect">自动重连</s:String>
+    <s:String x:Key="S.Settings.ReconnectAttempts">重试次数</s:String>
+    <s:String x:Key="S.Settings.ReconnectHint">依次间隔 1、2、4、8、16 秒重试；曾连接成功的设备此后每 30 秒重试一次。</s:String>
+    <s:String x:Key="S.Settings.AutoConnectLast">启动时连接上次设备并开始推流</s:String>
+    <s:String x:Key="S.Settings.Audio">音频</s:String>
+    <s:String x:Key="S.Settings.Dither">抖动</s:String>
+    <s:String x:Key="S.Settings.DitherShaped">噪声整形</s:String>
+    <s:String x:Key="S.Settings.DitherTpdf">TPDF</s:String>
+    <s:String x:Key="S.Settings.DitherOff">关闭</s:String>
+    <s:String x:Key="S.Settings.Resample">重采样质量</s:String>
+    <s:String x:Key="S.Settings.ResampleStandard">标准</s:String>
+    <s:String x:Key="S.Settings.ResampleHigh">高</s:String>
+    <s:String x:Key="S.Settings.Advanced">高级</s:String>
+    <s:String x:Key="S.Settings.LocalName">本机设备名</s:String>
+    <s:String x:Key="S.Settings.LocalNameHint">留空时使用计算机名。</s:String>
+    <s:String x:Key="S.Settings.LogLevel">日志级别</s:String>
+    <s:String x:Key="S.Settings.SoftwareRender">软件渲染</s:String>
+    <s:String x:Key="S.Settings.SoftwareRenderHint">界面显示空白时开启。更改后需重新启动应用。</s:String>
+    <s:String x:Key="S.Settings.About">关于</s:String>
+    <s:String x:Key="S.Settings.VersionFmt">版本 {0}</s:String>
+    <s:String x:Key="S.Settings.AboutText">协议实现依据 pyatv 源码核对，不含 Apple 专有代码。</s:String>
+
+    <!-- 托盘 -->
+    <s:String x:Key="S.Tray.Show">显示主窗口</s:String>
+    <s:String x:Key="S.Tray.QuickConnect">快速连接</s:String>
+    <s:String x:Key="S.Tray.Volume">音量</s:String>
+    <s:String x:Key="S.Tray.Latency">延迟</s:String>
+    <s:String x:Key="S.Tray.RunAtStartup">开机启动</s:String>
+    <s:String x:Key="S.Tray.Settings">设置…</s:String>
+    <s:String x:Key="S.Tray.Exit">退出</s:String>
+    <s:String x:Key="S.Tray.NoDevices">未发现设备</s:String>
+    <s:String x:Key="S.Tray.Mute">静音</s:String>
+    <s:String x:Key="S.Tray.CloseHintTitle">HomePod Cast 仍在后台运行</s:String>
+    <s:String x:Key="S.Tray.CloseHintText">窗口已最小化到托盘。右键点击托盘图标可退出。</s:String>
+
+</ResourceDictionary>

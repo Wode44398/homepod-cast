@@ -1,0 +1,51 @@
+<!--
+    浅色 token（ui-spec 第 7 节）。键集合必须与 Tokens.Dark.xaml 完全一致。
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+
+    <s:Boolean x:Key="Theme.IsDark">False</s:Boolean>
+
+    <SolidColorBrush x:Key="Brush.WindowBackground" Color="#F3F3F3"/>
+    <SolidColorBrush x:Key="Brush.Scrim" Color="#14FFFFFF"/>
+
+    <SolidColorBrush x:Key="Brush.Card" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="Brush.CardHover" Color="#FFFAFAFA"/>
+    <SolidColorBrush x:Key="Brush.CardBorder" Color="#14000000"/>
+
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="#FF1A1A1A"/>
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#99000000"/>
+    <SolidColorBrush x:Key="Brush.TextDisabled" Color="#5C000000"/>
+
+    <!-- 强调色在浅底上要压暗一点，否则 #4C8DFF / #34C759 在白底上对比度不到 4.5:1（ui-spec 第 6 节）。 -->
+    <SolidColorBrush x:Key="Brush.Accent" Color="#0A62D0"/>
+    <SolidColorBrush x:Key="Brush.Streaming" Color="#1D8F3F"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#B26100"/>
+    <SolidColorBrush x:Key="Brush.Error" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="Brush.Idle" Color="#8E8E93"/>
+
+    <SolidColorBrush x:Key="Brush.ControlFill" Color="#0F000000"/>
+    <SolidColorBrush x:Key="Brush.ControlFillHover" Color="#17000000"/>
+    <SolidColorBrush x:Key="Brush.ControlFillPressed" Color="#0A000000"/>
+    <SolidColorBrush x:Key="Brush.ControlBorder" Color="#1F000000"/>
+    <SolidColorBrush x:Key="Brush.SegmentSelected" Color="#2E0A62D0"/>
+    <SolidColorBrush x:Key="Brush.CloseHover" Color="#C42B1C"/>
+    <SolidColorBrush x:Key="Brush.MeterTrack" Color="#14000000"/>
+    <SolidColorBrush x:Key="Brush.FocusRing" Color="#FF1A1A1A"/>
+
+    <Color x:Key="Color.MeterLow">#FF1D8F3F</Color>
+    <Color x:Key="Color.MeterMid">#FFD29A00</Color>
+    <Color x:Key="Color.MeterHigh">#FFC42B1C</Color>
+    <Color x:Key="Color.MeterTrack">#1F000000</Color>
+    <Color x:Key="Color.MeterTick">#40000000</Color>
+    <Color x:Key="Color.MeterPeak">#FF1A1A1A</Color>
+    <Color x:Key="Color.ChartLine">#FF0A62D0</Color>
+    <Color x:Key="Color.ChartFill">#330A62D0</Color>
+    <Color x:Key="Color.ChartGrid">#1F000000</Color>
+
+    <FontFamily x:Key="Font.UI">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="Font.UIDisplay">Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI</FontFamily>
+    <FontFamily x:Key="Font.Icons">Segoe Fluent Icons</FontFamily>
+
+</ResourceDictionary>

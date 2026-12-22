@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    发现层（App/Services/MdnsDeviceDiscovery + PingNetworkProbe）的单测。
+
+    为什么不放进 tests/HomePodCast.Core.Tests：
+    那个工程 TargetFramework 是 net10.0，而被测代码在 HomePodCast.App（net10.0-windows，WPF），
+    net10.0 无法引用 net10.0-windows —— 同 tests/HomePodCast.Audio.Tests 里记的那条。
+    被测的两个类本身不碰任何 WPF/Windows-only API，-windows 是宿主工程的 TFM 带过来的。
+
+    集成方需要做的：把本工程加进 HomePodCast.slnx 的 /tests/ 文件夹；
+    若另有 agent 也建了 App 侧测试工程，可合并成一个 tests/HomePodCast.App.Tests。
+    在那之前用
+      ./dn.sh test tests/HomePodCast.App.Discovery.Tests/HomePodCast.App.Discovery.Tests.csproj
+    直接跑。
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HomePodCast.App\HomePodCast.App.csproj" />
+  </ItemGroup>
+
+</Project>

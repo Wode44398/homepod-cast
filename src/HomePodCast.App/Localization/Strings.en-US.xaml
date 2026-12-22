@@ -1,0 +1,196 @@
+<!--
+    English fallback. Keys must stay in exact sync with Strings.zh-CN.xaml —
+    a missing key does not throw, it renders the key name in the UI (see Loc.T).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=System.Runtime">
+
+    <s:String x:Key="S.App.Name">HomePod Cast</s:String>
+
+    <s:String x:Key="S.TitleBar.Settings">Settings</s:String>
+    <s:String x:Key="S.TitleBar.Minimize">Minimize</s:String>
+    <s:String x:Key="S.TitleBar.Close">Close</s:String>
+
+    <s:String x:Key="S.Devices.FoundFmt">Devices found: {0}</s:String>
+    <s:String x:Key="S.Devices.Rescan">Rescan</s:String>
+    <s:String x:Key="S.Devices.Scanning">Scanning…</s:String>
+    <s:String x:Key="S.Devices.EmptyTitle">No Devices Found</s:String>
+    <s:String x:Key="S.Devices.EmptyHint">Make sure the PC and the HomePod are on the same Wi-Fi.</s:String>
+    <s:String x:Key="S.Devices.HomeOnlyHint">In the Home app, open the HomePod’s settings and set “Allow Speaker Access” to “Anyone on the Same Network”.</s:String>
+    <s:String x:Key="S.Devices.PasswordUnsupported">This device requires a password, which is not supported yet.</s:String>
+    <s:String x:Key="S.Devices.Disconnect">Disconnect</s:String>
+    <s:String x:Key="S.Devices.Connect">Connect</s:String>
+    <s:String x:Key="S.Badge.AirPlay2">AirPlay 2</s:String>
+    <s:String x:Key="S.Badge.AirPlay1">AirPlay 1</s:String>
+    <s:String x:Key="S.Badge.NeedPassword">Password Required</s:String>
+    <s:String x:Key="S.Badge.HomeOnly">Home Members Only</s:String>
+
+    <s:String x:Key="S.Source.Title">Source</s:String>
+    <s:String x:Key="S.Source.SystemMix">System Audio</s:String>
+    <s:String x:Key="S.Source.Device">Device</s:String>
+    <s:String x:Key="S.Source.Process">App</s:String>
+    <s:String x:Key="S.Source.File">Local File</s:String>
+    <s:String x:Key="S.Source.Passthrough">Passthrough</s:String>
+    <s:String x:Key="S.Source.FormatFmt">{0} Hz · {1} · {2} ch → 44100 Hz / 16-bit</s:String>
+    <s:String x:Key="S.Source.FormatPassthroughFmt">{0} Hz · {1} · {2} ch · Passthrough</s:String>
+    <s:String x:Key="S.Source.ProcessUnsupported">“App” capture is not supported on this version of Windows.</s:String>
+    <!-- {0} = required Windows build, {1} = this machine's version. -->
+    <s:String x:Key="S.Source.ProcessUnsupportedFmt">“App” capture requires Windows 11 (build {0} or later); this PC is running {1}. Use “System Audio” or “Device” instead.</s:String>
+    <!-- {0} = endpoint name. A loopback stream must be opened on a render endpoint (AUDCLNT_E_WRONG_ENDPOINT_TYPE otherwise). -->
+    <s:String x:Key="S.Source.CaptureEndpointUnsupportedFmt">“{0}” is a recording device. This version can capture only from playback devices. Select a playback device.</s:String>
+    <s:String x:Key="S.Source.FileUnsupported">Local file playback is not supported yet, so the selected files will not be streamed. Use “System Audio”, “Device” or “App” instead.</s:String>
+    <!-- {0} = endpoint id. Old selections land here once a device is unplugged or disabled. -->
+    <s:String x:Key="S.Source.EndpointGoneFmt">The selected audio device was not found ({0}). Select another device.</s:String>
+    <s:String x:Key="S.Source.PickFile">Choose Audio Files…</s:String>
+    <s:String x:Key="S.Source.DropHint">Drop audio files here, or click to choose</s:String>
+    <s:String x:Key="S.Source.NoSession">No apps are playing audio</s:String>
+
+    <s:String x:Key="S.Meter.Title">Level</s:String>
+    <s:String x:Key="S.Meter.Left">L</s:String>
+    <s:String x:Key="S.Meter.Right">R</s:String>
+    <s:String x:Key="S.Meter.Clip">Clipping</s:String>
+
+    <s:String x:Key="S.Volume.Title">Volume</s:String>
+    <s:String x:Key="S.Volume.Note">HomePod volume is controlled by this slider only and is not affected by Windows volume or mute.</s:String>
+    
+    <s:String x:Key="S.Volume.Mute">Mute</s:String>
+    <s:String x:Key="S.Volume.Unmute">Unmute</s:String>
+
+    <s:String x:Key="S.Cal.Default">Default presets</s:String>
+    <s:String x:Key="S.Cal.Preparing">Checking microphone and network…</s:String>
+    <s:String x:Key="S.Cal.Reference">Checking test sounds</s:String>
+    <s:String x:Key="S.Cal.Search">Testing lead</s:String>
+    <s:String x:Key="S.Cal.Verify">Verifying minimum lead</s:String>
+    <s:String x:Key="S.Cal.Combining">Combining audio and network data…</s:String>
+    <s:String x:Key="S.Cal.Silent">No reliable mic signal. Estimating silently…</s:String>
+    <s:String x:Key="S.Cal.Failed">Insufficient data. Kept previous settings.</s:String>
+    <s:String x:Key="S.Cal.Combined">Combined</s:String>
+    <s:String x:Key="S.Cal.Estimated">Silent estimate</s:String>
+    <s:String x:Key="S.Cal.Guard"> · {0} ms margin</s:String>
+    <s:String x:Key="S.Cal.Unsaved"> · This session only</s:String>
+    <s:String x:Key="S.Cal.Start">Start calibration</s:String>
+    <s:String x:Key="S.Cal.Stop">Cancel</s:String>
+    <s:String x:Key="S.Cal.Reset">Reset</s:String>
+    <s:String x:Key="S.Cal.Explain">The HomePod will play short sounds. The default mic is analyzed locally. If unavailable, latency is estimated silently.</s:String>
+    <s:String x:Key="S.Latency.Title">Latency</s:String>
+    <s:String x:Key="S.Latency.Extreme">Extreme</s:String>
+    <s:String x:Key="S.Latency.Low">Low</s:String>
+    <s:String x:Key="S.Latency.Balanced">Balanced</s:String>
+    <s:String x:Key="S.Latency.Stable">Stable</s:String>
+    <s:String x:Key="S.Latency.VeryStable">Max</s:String>
+    <s:String x:Key="S.Latency.Experimental">Experimental</s:String>
+    <s:String x:Key="S.Latency.Desc.Extreme">The smallest buffer. Audio may drop out on an unstable network.</s:String>
+    <s:String x:Key="S.Latency.Desc.Low">Suited to video and games. Stable on Ethernet or strong Wi-Fi.</s:String>
+    <s:String x:Key="S.Latency.Desc.Balanced">Suited to everyday use, with ample headroom.</s:String>
+    <s:String x:Key="S.Latency.Desc.Stable">Suited to average Wi-Fi or a heavily loaded PC.</s:String>
+    <s:String x:Key="S.Latency.Desc.VeryStable">Suited to poor networks. Recommended for music only.</s:String>
+    <s:String x:Key="S.Latency.EstimateFmt">About {0} ms expected, from sound on the PC to sound on the HomePod.</s:String>
+    <s:String x:Key="S.Latency.LiveFmt">About {0} ms estimated from the current lead.</s:String>
+    <s:String x:Key="S.Latency.HeadlineFmt">≈ {0} ms</s:String>
+    <s:String x:Key="S.Latency.SwitchWarning">Changing the tier rebuilds the session. Audio is interrupted for about 1 second.</s:String>
+    <s:String x:Key="S.Latency.GoodNetworkHint">Network conditions are good. You can use the “Low” tier.</s:String>
+    <s:String x:Key="S.Latency.TrySwitch">Switch to Low</s:String>
+
+    <s:String x:Key="S.Diag.Title">Diagnostics</s:String>
+    <s:String x:Key="S.Diag.SummaryFmt">Streamed {0} · Latency ≈ {2} ms · Retransmits {1} · Drift {3} ppm</s:String>
+    <s:String x:Key="S.Diag.SummaryIdle">Not streaming</s:String>
+    <s:String x:Key="S.Diag.PacketsFrames">Packets / Frames Sent</s:String>
+    <s:String x:Key="S.Diag.Retransmit">Retransmits Requested / Answered</s:String>
+    <s:String x:Key="S.Diag.Queue">Buffer Lead</s:String>
+    <s:String x:Key="S.Diag.QueueFmt">{1} ms · Target {0} ms</s:String>
+    <s:String x:Key="S.Diag.Capture">Capture</s:String>
+    <s:String x:Key="S.Diag.CaptureFmt">{0} · Padded {1} · Dropped {2} · Capture gaps {3}</s:String>
+    <s:String x:Key="S.Diag.Link">Link</s:String>
+    <s:String x:Key="S.Diag.LinkFmt">Last clock sync {0} s ago · Reconnects {1} · Send errors {2}</s:String>
+    <s:String x:Key="S.Diag.Drift">Clock Drift</s:String>
+    <s:String x:Key="S.Diag.DriftFmt">{0} ppm · Resample ratio {1}</s:String>
+    <s:String x:Key="S.Diag.Rtt">RTSP Round Trip</s:String>
+    <s:String x:Key="S.Diag.SessionKey">Session Key</s:String>
+    <s:String x:Key="S.Diag.SessionKeyOk">Established (transient pairing)</s:String>
+    <s:String x:Key="S.Diag.SessionKeyNo">Not established</s:String>
+    <s:String x:Key="S.Diag.Receiver">Receiver</s:String>
+    <s:String x:Key="S.Diag.RecentEvents">Recent Events</s:String>
+    <s:String x:Key="S.Diag.Export">Export Diagnostics</s:String>
+    <s:String x:Key="S.Diag.QueueChartTitle">Buffer Lead · Last 60 s · ms</s:String>
+
+    <s:String x:Key="S.State.Idle">Not connected</s:String>
+    <s:String x:Key="S.State.Pairing">Pairing…</s:String>
+    <s:String x:Key="S.State.Connected">Connected</s:String>
+    <s:String x:Key="S.State.Streaming">Streaming</s:String>
+    <s:String x:Key="S.State.Reconnecting">Reconnecting…</s:String>
+    <s:String x:Key="S.State.Preempted">Taken over by another device</s:String>
+    <s:String x:Key="S.State.Failed">Disconnected</s:String>
+    <s:String x:Key="S.State.ReconnectingFmt">Reconnecting ({0}/{1})…</s:String>
+    <s:String x:Key="S.State.ReconnectingSlow">Unable to connect; retrying every 30 seconds</s:String>
+    <!-- Failure copy. ui-spec section 5: every message must state the next action. -->
+    <s:String x:Key="S.Error.HomeMembersOnly">The HomePod refused the connection. In the Home app, touch and hold the HomePod, open its settings and set “Allow Speaker Access” to “Anyone on the Same Network”.</s:String>
+    <s:String x:Key="S.Error.PasswordRequired">This device has a password set, which this version does not support yet. Remove the password in the device’s settings and try again.</s:String>
+    <s:String x:Key="S.Error.Preempted">The device has been taken over by another source, for example an iPhone playing to it. Select “Reconnect” after the other source stops.</s:String>
+    <s:String x:Key="S.Error.ConnectFailedFmt">Connection failed: {0}. Make sure the PC and the device are on the same Wi-Fi, then select “Reconnect”.</s:String>
+    <s:String x:Key="S.Error.CaptureFailedFmt">Audio capture failed: {0}. Change the source, or reconnect the audio device and try again.</s:String>
+    <s:String x:Key="S.Error.DiscoveryFailedFmt">Unable to start device discovery: {0}. Check whether a firewall is blocking UDP port 5353, or switch networks and restart the app.</s:String>
+    <s:String x:Key="S.Err.PairFailedFmt">The HomePod refused pairing (error {0}). Make sure “Allow Speaker Access” is not set to “Only People Sharing This Home”.</s:String>
+    <s:String x:Key="S.Err.RetriesExhausted">Disconnected. Check your Wi-Fi, then select “Reconnect”.</s:String>
+    <s:String x:Key="S.Err.Preempted">The HomePod has been taken over by another device, for example an iPhone. Try again after it stops.</s:String>
+    <s:String x:Key="S.Err.Silence">The captured signal is silent. Players that use exclusive-mode output (for example ASIO or WASAPI exclusive) cannot be captured.</s:String>
+    <s:String x:Key="S.Action.Reconnect">Reconnect</s:String>
+    <s:String x:Key="S.Action.Start">Start Streaming</s:String>
+    <s:String x:Key="S.Action.Stop">Stop Streaming</s:String>
+
+    <s:String x:Key="S.Settings.Title">Settings</s:String>
+    <s:String x:Key="S.Settings.Back">Back</s:String>
+    <s:String x:Key="S.Settings.General">General</s:String>
+    <s:String x:Key="S.Settings.RunAtStartup">Launch at Startup</s:String>
+    <s:String x:Key="S.Settings.RunAtStartupBlocked">Disabled in Windows Startup Apps. Re-enable it in Task Manager.</s:String>
+    <s:String x:Key="S.Settings.StartMinimized">Start Minimized to Tray</s:String>
+    <s:String x:Key="S.Settings.CloseAction">Quit When Closing the Window</s:String>
+    <s:String x:Key="S.Settings.CloseHide">Minimize to Tray</s:String>
+    <s:String x:Key="S.Settings.CloseExit">Quit</s:String>
+    <s:String x:Key="S.Settings.CloseActionHint">When off, closing the window minimizes it to the tray.</s:String>
+    <s:String x:Key="S.Settings.Theme">Appearance</s:String>
+    <s:String x:Key="S.Settings.ThemeSystem">System</s:String>
+    <s:String x:Key="S.Settings.ThemeLight">Light</s:String>
+    <s:String x:Key="S.Settings.ThemeDark">Dark</s:String>
+    <s:String x:Key="S.Settings.Language">Language</s:String>
+    <s:String x:Key="S.Settings.LangChinese">中文</s:String>
+    <s:String x:Key="S.Settings.LangEnglish">English</s:String>
+    <s:String x:Key="S.Settings.Notifications">Balloon Notifications</s:String>
+    <s:String x:Key="S.Settings.Hotkey">Global Shortcut</s:String>
+    <s:String x:Key="S.Settings.HotkeyConflict">This shortcut is in use by another program. Choose a different one.</s:String>
+    <s:String x:Key="S.Settings.Connection">Connection</s:String>
+    <s:String x:Key="S.Settings.AutoReconnect">Auto Reconnect</s:String>
+    <s:String x:Key="S.Settings.ReconnectAttempts">Retry Attempts</s:String>
+    <s:String x:Key="S.Settings.ReconnectHint">Retries after 1, 2, 4, 8 and 16 seconds; a device that connected before is then retried every 30 seconds.</s:String>
+    <s:String x:Key="S.Settings.AutoConnectLast">Connect to Last Device and Start Streaming at Launch</s:String>
+    <s:String x:Key="S.Settings.Audio">Audio</s:String>
+    <s:String x:Key="S.Settings.Dither">Dither</s:String>
+    <s:String x:Key="S.Settings.DitherShaped">Noise Shaped</s:String>
+    <s:String x:Key="S.Settings.DitherTpdf">TPDF</s:String>
+    <s:String x:Key="S.Settings.DitherOff">Off</s:String>
+    <s:String x:Key="S.Settings.Resample">Resampling Quality</s:String>
+    <s:String x:Key="S.Settings.ResampleStandard">Standard</s:String>
+    <s:String x:Key="S.Settings.ResampleHigh">High</s:String>
+    <s:String x:Key="S.Settings.Advanced">Advanced</s:String>
+    <s:String x:Key="S.Settings.LocalName">Device Name</s:String>
+    <s:String x:Key="S.Settings.LocalNameHint">Leave empty to use the computer name.</s:String>
+    <s:String x:Key="S.Settings.LogLevel">Log Level</s:String>
+    <s:String x:Key="S.Settings.SoftwareRender">Software Rendering</s:String>
+    <s:String x:Key="S.Settings.SoftwareRenderHint">Turn on if the window appears blank. Restart the app after changing this setting.</s:String>
+    <s:String x:Key="S.Settings.About">About</s:String>
+    <s:String x:Key="S.Settings.VersionFmt">Version {0}</s:String>
+    <s:String x:Key="S.Settings.AboutText">Protocol implementation verified against the pyatv source. Contains no Apple proprietary code.</s:String>
+
+    <s:String x:Key="S.Tray.Show">Show Main Window</s:String>
+    <s:String x:Key="S.Tray.QuickConnect">Quick Connect</s:String>
+    <s:String x:Key="S.Tray.Volume">Volume</s:String>
+    <s:String x:Key="S.Tray.Latency">Latency</s:String>
+    <s:String x:Key="S.Tray.RunAtStartup">Launch at Startup</s:String>
+    <s:String x:Key="S.Tray.Settings">Settings…</s:String>
+    <s:String x:Key="S.Tray.Exit">Quit</s:String>
+    <s:String x:Key="S.Tray.NoDevices">No Devices Found</s:String>
+    <s:String x:Key="S.Tray.Mute">Mute</s:String>
+    <s:String x:Key="S.Tray.CloseHintTitle">HomePod Cast Is Still Running</s:String>
+    <s:String x:Key="S.Tray.CloseHintText">The window has been minimized to the tray. Right-click the tray icon to quit.</s:String>
+
+</ResourceDictionary>

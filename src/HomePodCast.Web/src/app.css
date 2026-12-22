@@ -1,0 +1,112 @@
+/* HomePod Cast 界面的全局样式。
+   设计语言 = 一个房间：深色是夜里的墙，浅色是白天的墙；控件是搁板下面那一面上开的浅槽。
+   界面本身不带颜色——暖（左声道）和冷（右声道）只在有声音时出现，红 / 琥珀 / 绿只表示状态。
+   --i-* 是 bridge 的 ios27 控件（Toggle / Slider / Segmented / Sheet / MorphMenu）读的令牌。 */
+.hpc {
+  --bg: #efeeeb; --card: #fbfaf8; --raise: #ffffff;
+  --i-bg: var(--bg); --i-card: var(--card);
+  --i-label: #1c1c1f; --i-label2: rgba(28, 28, 31, .58); --i-label3: rgba(28, 28, 31, .36); --i-label4: rgba(28, 28, 31, .12);
+  --i-sep: rgba(28, 28, 31, .075);
+  --i-fill1: rgba(28, 28, 31, .15); --i-fill2: rgba(28, 28, 31, .1); --i-fill3: rgba(28, 28, 31, .065); --i-fill4: rgba(28, 28, 31, .045);
+  --i-press: rgba(28, 28, 31, .05); --i-seg-sel: #fff; --i-field: rgba(28, 28, 31, .06);
+  --i-accent: #1c1c1f; --i-on-accent: #f7f6f3; --i-knob: #fff; --i-knob-on: #fff;
+  --i-tile: rgba(28, 28, 31, .05); --i-tile-ink: rgba(28, 28, 31, .82);
+  --i-ok: #3f8a57; --i-warn: #a8660f; --i-red: #c63f34;
+  --i-blue: var(--i-accent); --i-green: var(--i-ok); --i-orange: var(--i-warn); --i-gray: rgba(28, 28, 31, .46);
+  --i-dim: rgba(20, 20, 24, .26); --i-btn: rgba(120, 120, 128, .18); --i-list: rgba(255, 255, 255, .55);
+  --i-tick: rgba(28, 28, 31, .28); --i-tick-on: rgba(247, 246, 243, .7);
+  --hair: inset 0 0 0 .5px var(--i-label4);
+  --ink-rgb: 28, 28, 31;          /* 画布上的线（诊断折线）用 */
+  --bg-rgb: 239, 238, 235;
+  /* 声音的颜色：左声道暖、右声道冷，两边在正中汇成 --mid；--beam 是找设备那束光 */
+  --lch: 246, 142, 92; --rch: 104, 142, 250; --mid: 198, 142, 170; --beam: 255, 236, 214;
+  --lip: rgba(255, 255, 255, .95); --front: linear-gradient(#e4e2de, var(--bg) 74px);
+  --well: rgba(28, 28, 31, .055); --well-edge: inset 0 1px 2px rgba(28, 28, 31, .05), inset 0 0 0 .5px rgba(28, 28, 31, .05);
+  --chip: #fff; --chip-edge: 0 0 0 .5px rgba(28, 28, 31, .05), 0 1px 2px rgba(28, 28, 31, .08), 0 4px 12px rgba(28, 28, 31, .07);
+  --key: 0 1px 2px rgba(28, 28, 31, .2), 0 6px 16px rgba(28, 28, 31, .18);
+  --lift: 0 0 0 .5px rgba(28, 28, 31, .08), 0 4px 12px rgba(28, 28, 31, .06), 0 18px 44px rgba(28, 28, 31, .1);
+  --sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, "Noto Sans SC", "Microsoft YaHei UI", monospace;
+  --out: cubic-bezier(.2, .9, .25, 1); --pop: cubic-bezier(.3, 1.35, .5, 1); --in: cubic-bezier(.5, 0, .75, .2); --std: cubic-bezier(.3, .7, .2, 1);
+  --spring: linear(0, 0.0479, 0.1577, 0.2923, 0.4291, 0.5552, 0.6642, 0.7543, 0.8259, 0.881, 0.9221, 0.9517, 0.9725, 0.9865, 0.9954, 1.0008, 1.0037, 1.0051, 1.0053, 1.005, 1.0044, 1.0037, 1.003, 1.0023, 1.0017, 1.0013, 1.0009, 1.0006, 1);
+  color-scheme: light;
+
+  position: fixed; inset: 0; overflow: hidden; background: var(--bg); color: var(--i-label);
+  font: 15px/22px var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  user-select: none; -webkit-user-select: none; cursor: default;
+}
+.hpc.dark {
+  --bg: #0e0f12; --card: #17181c; --raise: #26272d;
+  --i-label: #f1f0ed; --i-label2: rgba(236, 237, 242, .56); --i-label3: rgba(236, 237, 242, .32); --i-label4: rgba(236, 237, 242, .11);
+  --i-sep: rgba(236, 237, 242, .065);
+  --i-fill1: rgba(236, 237, 242, .19); --i-fill2: rgba(236, 237, 242, .12); --i-fill3: rgba(236, 237, 242, .08); --i-fill4: rgba(236, 237, 242, .05);
+  --i-press: rgba(236, 237, 242, .05); --i-seg-sel: rgba(236, 237, 242, .18); --i-field: rgba(236, 237, 242, .07);
+  --i-accent: #efeeea; --i-on-accent: #131417; --i-knob: #f1f0ed; --i-knob-on: #131417;
+  --i-tile: rgba(236, 237, 242, .065); --i-tile-ink: rgba(236, 237, 242, .86);
+  --i-ok: #7fbf90; --i-warn: #e0ab4c; --i-red: #ea7261; --i-gray: rgba(236, 237, 242, .46);
+  --i-dim: rgba(0, 0, 0, .5); --i-btn: rgba(255, 255, 255, .15); --i-list: rgba(255, 255, 255, .055);
+  --i-tick: rgba(236, 237, 242, .3); --i-tick-on: rgba(19, 20, 23, .55);
+  --ink-rgb: 236, 237, 242;
+  --bg-rgb: 14, 15, 18;
+  --lch: 255, 158, 107; --rch: 126, 160, 255; --mid: 246, 226, 232; --beam: 255, 246, 232;
+  --lip: rgba(255, 255, 255, .2); --front: linear-gradient(#191a1f, var(--bg) 74px);
+  --well: rgba(236, 237, 242, .055); --well-edge: inset 0 1px 2px rgba(0, 0, 0, .28), inset 0 0 0 .5px rgba(236, 237, 242, .045);
+  --chip: linear-gradient(#33353c, #2a2b31); --chip-edge: inset 0 .5px 0 rgba(255, 255, 255, .13), 0 1px 2px rgba(0, 0, 0, .35), 0 4px 12px rgba(0, 0, 0, .25);
+  --key: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
+  --lift: 0 0 0 .5px rgba(236, 237, 242, .09), 0 18px 48px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+.hpc *, .hpc *::before, .hpc *::after { box-sizing: border-box; }
+.hpc button { font: inherit; letter-spacing: inherit; color: inherit; }
+.hpc input { font: inherit; letter-spacing: inherit; color: inherit; }
+.hpc .num { font-variant-numeric: tabular-nums; }
+.hpc .mono { font-family: var(--mono); letter-spacing: 0; }
+
+/* 页面：两页叠放，各自滚动；滚动条是贴边的细条，指针进来才显出 */
+.hpc .page { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 74px 0 28px; scrollbar-gutter: auto; }
+.hpc .page::-webkit-scrollbar { width: 9px; }
+.hpc .page::-webkit-scrollbar-thumb { background: transparent; border-radius: 6px; border: 3px solid transparent; background-clip: content-box; }
+.hpc .page:hover::-webkit-scrollbar-thumb { background-color: var(--i-label3); }
+.hpc .page::-webkit-scrollbar-track { margin: 64px 0 8px; }
+
+/* 主页控制台的一块：标题与读数一行，下面是控件 */
+.hpc .grp { margin: 16px 16px 0; }
+.hpc .hd { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 0 4px 6px; font-size: 13px; line-height: 18px; color: var(--i-label2); white-space: nowrap; }
+.hpc .hd > :first-child { flex: none; }
+
+/* 矮窗口（最小 600）：间距收紧一档，带着一行提示也能一屏看全 */
+@media (max-height: 660px) { .hpc .grp { margin-top: 10px; } .hpc .hd { padding-bottom: 5px; } }
+
+/* 分组：组头（13/18 次要色）+ 卡片（圆角 18、半像素发丝线），尺寸照 bridge 设置页 */
+.hpc .sec { margin: 0 14px 22px; }
+.hpc .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 16px 7px; font-size: 13px; line-height: 18px; color: var(--i-label2); }
+.hpc .card { position: relative; background: var(--card); border-radius: 18px; box-shadow: var(--hair); }
+.hpc .row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 7px 16px; }
+.hpc .row + .row::before, .hpc .row.sep::before { content: ''; position: absolute; left: 16px; right: 0; top: 0; height: 1px; background: var(--i-sep); }
+.hpc .row > .lbl { flex: 1; min-width: 0; }
+.hpc .row > .val { flex: none; color: var(--i-label2); }
+.hpc .note { padding: 0 16px 12px; margin-top: -4px; font-size: 13px; line-height: 18px; color: var(--i-label2); }
+.hpc .note.warn { color: var(--i-warn); }
+.hpc .note.err { color: var(--i-red); }
+
+/* 朴素按钮：填色胶囊（次要动作）、文字钮（行内动作） */
+.hpc .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 20px; border: 0; border-radius: 22px;
+  background: var(--i-fill3); color: var(--i-label); font-size: 15px; font-weight: 500; cursor: pointer; white-space: nowrap; outline: none; transition: background-color 140ms linear, opacity 140ms linear; }
+.hpc .btn:hover { background: var(--i-fill2); }
+.hpc .btn.accent { background: var(--i-accent); color: var(--i-on-accent); }
+.hpc .btn.accent:hover { background: var(--i-accent); }
+.hpc .btn.small { height: 30px; padding: 0 14px; border-radius: 16px; font-size: 14px; }
+.hpc .btn:disabled { opacity: .4; cursor: default; }
+.hpc .btn:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--i-accent) 35%, transparent); }
+.hpc .link { border: 0; background: none; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; color: var(--i-label2); font-size: 13px; line-height: 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; outline: none; transition: color 140ms linear, background-color 140ms linear; }
+.hpc .link:hover { color: var(--i-label); background: var(--i-fill4); }
+.hpc .link:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--i-accent) 35%, transparent); }
+
+/* 转圈：只用在「正在忙」 */
+.hpc .spin { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1.6px solid var(--i-label4); border-top-color: currentColor; animation: hpc-spin .8s linear infinite; }
+@keyframes hpc-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hpc *, .hpc *::before, .hpc *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}

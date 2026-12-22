@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HomePodCast.App/HomePodCast.App.csproj" />
+    <Project Path="src/HomePodCast.Audio/HomePodCast.Audio.csproj" />
+    <Project Path="src/HomePodCast.Core/HomePodCast.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HomePodCast.App.Discovery.Tests/HomePodCast.App.Discovery.Tests.csproj" />
+    <Project Path="tests/HomePodCast.Audio.Tests/HomePodCast.Audio.Tests.csproj" />
+    <Project Path="tests/HomePodCast.Core.Tests/HomePodCast.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/capture-probe/capture-probe.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,68 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>HomePodCast</AssemblyName>
+    <RootNamespace>HomePodCast.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.2.0</Version>
+    <Product>HomePod Cast</Product>
+    <Company>Wode44398</Company>
+    <Description>把 Windows 上的声音实时推流到 Apple HomePod（AirPlay 2）</Description>
+    <Copyright>© 2026</Copyright>
+  </PropertyGroup>
+
+  <!--
+    发布设置。两种形态由命令行选（见 publish.ps1）：
+      -p:SelfContained=false  框架依赖，约 5 MB，需要目标机装 .NET 10 桌面运行时
+      -p:SelfContained=true   自包含，约 160 MB，拿到哪台机器都能跑
+
+    PublishSingleFile 下 WPF 的原生依赖（PresentationNative 等）必须一起塞进单文件，
+    否则运行时报"找不到 DLL"——IncludeNativeLibrariesForSelfExtract 就是干这个的。
+    **不开 PublishTrimmed**：WPF 大量走反射，裁剪会在运行时随机炸控件，官方也不支持。
+  -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>embedded</DebugType>
+    <!-- 引用的包自带的 IntelliSense 文档（WebView2 那三个 .xml，800 多 KB）不用跟着 exe 发出去 -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <!-- 单文件压缩只有自包含版支持（框架依赖版会报 NETSDK1176） -->
+  <PropertyGroup Condition="'$(PublishSingleFile)' == 'true' AND '$(SelfContained)' == 'true'">
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HomePodCast.Core\HomePodCast.Core.csproj" />
+    <ProjectReference Include="..\HomePodCast.Audio\HomePodCast.Audio.csproj" />
+  </ItemGroup>
+
+  <!--
+    新界面：WPF 外壳里嵌 WebView2，页面是 ..\HomePodCast.Web\dist\index.html（单文件，脚本样式贴图全内联）。
+    页面打包产物入库，所以构建 exe 不需要 node；页面不在时照样能编，运行时退回经典界面（ClassicWindow）。
+    WebView2Loader.dll 是原生库，单文件发布时靠上面的 IncludeNativeLibrariesForSelfExtract 一起带走。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\HomePodCast.Web\dist\index.html"
+                      Condition="Exists('..\HomePodCast.Web\dist\index.html')"
+                      LogicalName="web/index.html"
+                      Link="Web\index.html" />
+  </ItemGroup>
+
+</Project>

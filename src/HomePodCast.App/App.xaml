@@ -1,0 +1,21 @@
+<Application x:Class="HomePodCast.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown"
+             Startup="OnStartup"
+             Exit="OnExit">
+    <!--
+        没有 StartupUri：主窗口由组合根手工 new（要先把设置读出来、主题字典挂上去）。
+
+        ShutdownMode 必须是 OnExplicitShutdown：默认的 OnLastWindowClose 会在主窗口
+        Hide() 进托盘的一瞬间把进程干掉。代价是 Shutdown() 得自己显式调，
+        包括第二实例退出那条路径。
+
+        Resources 故意留空：三本字典（主题 token / 控件样式 / 语言）由 App.OnStartup
+        按固定槽位加进 MergedDictionaries —— 槽位定死才能做到「换主题只换第 0 槽、
+        换语言只换第 2 槽」。写在这里的话槽位顺序会被 XAML 解析顺序绑架。
+    -->
+    <Application.Resources>
+        <ResourceDictionary/>
+    </Application.Resources>
+</Application>

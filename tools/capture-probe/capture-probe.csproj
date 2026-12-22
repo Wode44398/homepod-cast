@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    手动验证 WASAPI 采集这一块的小控制台工程。跑法与参数见 Program.cs 顶部的注释。
+    故意不进 HomePodCast.slnx：它是开发期工具，不该跟着产品一起构建/发布。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>capture-probe</AssemblyName>
+    <RootNamespace>HomePodCast.Tools.CaptureProbe</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HomePodCast.Audio\HomePodCast.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

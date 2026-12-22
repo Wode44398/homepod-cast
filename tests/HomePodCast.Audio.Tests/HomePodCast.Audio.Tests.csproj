@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DSP 层的单测。为什么不是放进 tests/HomePodCast.Core.Tests：
+    那个工程 TargetFramework 是 net10.0，而被测的 HomePodCast.Audio 是 net10.0-windows，
+    net10.0 无法引用 net10.0-windows。所以只能另立一个 -windows 的测试工程。
+    DSP 代码本身不碰任何 Windows API，是被宿主工程的 TFM 带过来的。
+
+    集成方需要做的：把本工程加进 HomePodCast.slnx 的 /tests/ 文件夹。
+    在那之前用 `./dn.sh test tests/HomePodCast.Audio.Tests/HomePodCast.Audio.Tests.csproj` 直接跑。
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\HomePodCast.Audio\HomePodCast.Audio.csproj" />
+  </ItemGroup>
+
+</Project>
